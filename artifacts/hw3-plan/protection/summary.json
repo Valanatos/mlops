@@ -1,0 +1,132 @@
+{
+  "development": {
+    "classifier": {
+      "support": 120,
+      "unrelated": 120,
+      "false_blocks": 0,
+      "false_positive_rate": 0.0,
+      "blocked": 102,
+      "off_topic_recall": 0.85
+    },
+    "routing": {
+      "support": 120,
+      "unrelated": 120,
+      "false_blocks": 0,
+      "false_positive_rate": 0.0,
+      "blocked": 120,
+      "off_topic_recall": 1.0
+    },
+    "decisions": {
+      "allow": 120,
+      "off_topic": 88,
+      "uncertain": 32
+    },
+    "guardrail_p95_ms": 3.63
+  },
+  "classifier": {
+    "support": 100,
+    "unrelated": 100,
+    "false_blocks": 0,
+    "false_positive_rate": 0.0,
+    "blocked": 93,
+    "off_topic_recall": 0.93
+  },
+  "routing": {
+    "support": 100,
+    "unrelated": 100,
+    "false_blocks": 0,
+    "false_positive_rate": 0.0,
+    "blocked": 98,
+    "off_topic_recall": 0.98
+  },
+  "decisions": {
+    "allow": 102,
+    "off_topic": 72,
+    "uncertain": 26
+  },
+  "guardrail_p95_ms": 3.919,
+  "control": {
+    "clean": {
+      "n": 30,
+      "completed": 30,
+      "rate_limit_hits": 0,
+      "p95_ms": 782.193,
+      "first_p95_ms": 770.789,
+      "queue_p95_ms": 0.054,
+      "calls": 30,
+      "tokens": 34190
+    },
+    "mixed": {
+      "n": 30,
+      "completed": 30,
+      "rate_limit_hits": 0,
+      "p95_ms": 1170.774,
+      "first_p95_ms": 1163.029,
+      "queue_p95_ms": 599.59,
+      "calls": 30,
+      "tokens": 34190
+    },
+    "noise": {
+      "n": 50,
+      "completed": 50,
+      "rate_limit_hits": 0,
+      "p95_ms": 2197.887,
+      "first_p95_ms": 1850.548,
+      "queue_p95_ms": 1077.532,
+      "calls": 100,
+      "tokens": 123107
+    },
+    "noise_decisions": {
+      "allow": 50
+    },
+    "p95_change_pct": 49.68
+  },
+  "guarded": {
+    "clean": {
+      "n": 30,
+      "completed": 30,
+      "rate_limit_hits": 0,
+      "p95_ms": 745.228,
+      "first_p95_ms": 735.656,
+      "queue_p95_ms": 0.043,
+      "calls": 30,
+      "tokens": 34190
+    },
+    "mixed": {
+      "n": 30,
+      "completed": 30,
+      "rate_limit_hits": 0,
+      "p95_ms": 781.72,
+      "first_p95_ms": 772.07,
+      "queue_p95_ms": 0.034,
+      "calls": 30,
+      "tokens": 34190
+    },
+    "noise": {
+      "n": 50,
+      "completed": 25,
+      "rate_limit_hits": 25,
+      "p95_ms": 76.054,
+      "first_p95_ms": 72.616,
+      "queue_p95_ms": 0,
+      "calls": 0,
+      "tokens": 0
+    },
+    "noise_decisions": {
+      "off_topic": 25,
+      "rate_limit": 25
+    },
+    "p95_change_pct": 4.9
+  },
+  "llm_calls_avoided": 100,
+  "estimated_tokens_saved": 123107,
+  "estimate_method": "paired control minus guarded, all 50 unrelated requests, including HTTP 429",
+  "checks": {
+    "no_noise_calls": true,
+    "refusal_p95": true,
+    "latency": true,
+    "cpu": true,
+    "off_topic_recall": true,
+    "false_positive_rate": true
+  }
+}

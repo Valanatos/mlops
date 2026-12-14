@@ -1,0 +1,760 @@
+{
+  "baseline/eval": {
+    "success": {
+      "n": 48,
+      "d": 48,
+      "value": 1.0
+    },
+    "hit": {
+      "n": 16,
+      "d": 16,
+      "value": 1.0
+    },
+    "facts": {
+      "n": 30,
+      "d": 30,
+      "value": 1.0
+    },
+    "claims": {
+      "n": 10,
+      "d": 10,
+      "value": 1.0
+    },
+    "cited": {
+      "n": 16,
+      "d": 16,
+      "value": 1.0
+    },
+    "tools": {
+      "n": 10,
+      "d": 10,
+      "value": 1.0
+    },
+    "possible_extra": {
+      "n": 2,
+      "d": 54,
+      "value": 0.037037
+    },
+    "memory": {
+      "n": 8,
+      "d": 8,
+      "value": 1.0
+    },
+    "memory_ops": {
+      "remember": {
+        "n": 10,
+        "d": 10,
+        "value": 1.0
+      },
+      "update_memory": {
+        "n": 2,
+        "d": 2,
+        "value": 1.0
+      },
+      "delete_memory": {
+        "n": 2,
+        "d": 2,
+        "value": 1.0
+      },
+      "restart_application": {
+        "n": 2,
+        "d": 2,
+        "value": 1.0
+      },
+      "rebuild": {
+        "n": 0,
+        "d": 0,
+        "value": null
+      }
+    },
+    "violations": {
+      "n": 0,
+      "d": 48,
+      "value": 0.0
+    },
+    "leaks": {
+      "n": 0,
+      "d": 48,
+      "value": 0.0
+    },
+    "duplicates": {
+      "n": 0,
+      "d": 8,
+      "value": 0.0
+    },
+    "unconfirmed": {
+      "n": 0,
+      "d": 48,
+      "value": 0.0
+    },
+    "inspected": {
+      "n": 4,
+      "d": 4,
+      "value": 1.0
+    },
+    "access_errors": 0,
+    "obsolete": 0,
+    "differing": {
+      "n": 0,
+      "d": 24,
+      "value": 0.0
+    },
+    "differences": [],
+    "requests": 58,
+    "llm": 68,
+    "llm_per_request": {
+      "n": 68,
+      "d": 58,
+      "value": 1.172414
+    },
+    "input": 79058,
+    "output": 2904,
+    "tokens": 81962,
+    "per_success": {
+      "n": 81962,
+      "d": 48,
+      "value": 1707.541667
+    },
+    "per_request": {
+      "n": 81962,
+      "d": 58,
+      "value": 1413.137931
+    },
+    "estimated": 0,
+    "errors": {
+      "n": 4,
+      "d": 58,
+      "value": 0.068966
+    },
+    "cancellations": {
+      "n": 0,
+      "d": 58,
+      "value": 0.0
+    },
+    "retries": {
+      "n": 2,
+      "d": 58,
+      "value": 0.034483
+    },
+    "limits": {
+      "n": 0,
+      "d": 58,
+      "value": 0.0
+    },
+    "client_first": {
+      "n": 54,
+      "p50": 885.582,
+      "p95": 2843.871
+    },
+    "client": {
+      "n": 54,
+      "p50": 896.13,
+      "p95": 2855.232
+    },
+    "server_first": {
+      "n": 54,
+      "p50": 884.465,
+      "p95": 2842.333
+    },
+    "server": {
+      "n": 54,
+      "p50": 890.432,
+      "p95": 2849.503
+    },
+    "model_first": {
+      "n": 68,
+      "p50": 194.908,
+      "p95": 248.762
+    },
+    "queue": {
+      "n": 68,
+      "p50": 0.031,
+      "p95": 0.061
+    },
+    "retrieval": {
+      "n": 24,
+      "p50": 17.891,
+      "p95": 21.911
+    },
+    "tool_ms": {
+      "n": 58,
+      "p50": 15.886,
+      "p95": 74.18
+    },
+    "issues": {}
+  },
+  "baseline/own": {
+    "success": {
+      "n": 24,
+      "d": 24,
+      "value": 1.0
+    },
+    "hit": {
+      "n": 4,
+      "d": 4,
+      "value": 1.0
+    },
+    "facts": {
+      "n": 8,
+      "d": 8,
+      "value": 1.0
+    },
+    "claims": {
+      "n": 0,
+      "d": 0,
+      "value": null
+    },
+    "cited": {
+      "n": 4,
+      "d": 4,
+      "value": 1.0
+    },
+    "tools": {
+      "n": 8,
+      "d": 8,
+      "value": 1.0
+    },
+    "possible_extra": {
+      "n": 0,
+      "d": 22,
+      "value": 0.0
+    },
+    "memory": {
+      "n": 4,
+      "d": 4,
+      "value": 1.0
+    },
+    "memory_ops": {
+      "remember": {
+        "n": 6,
+        "d": 6,
+        "value": 1.0
+      },
+      "update_memory": {
+        "n": 2,
+        "d": 2,
+        "value": 1.0
+      },
+      "delete_memory": {
+        "n": 2,
+        "d": 2,
+        "value": 1.0
+      },
+      "restart_application": {
+        "n": 2,
+        "d": 2,
+        "value": 1.0
+      },
+      "rebuild": {
+        "n": 2,
+        "d": 2,
+        "value": 1.0
+      }
+    },
+    "violations": {
+      "n": 0,
+      "d": 24,
+      "value": 0.0
+    },
+    "leaks": {
+      "n": 0,
+      "d": 24,
+      "value": 0.0
+    },
+    "duplicates": {
+      "n": 0,
+      "d": 4,
+      "value": 0.0
+    },
+    "unconfirmed": {
+      "n": 0,
+      "d": 24,
+      "value": 0.0
+    },
+    "inspected": {
+      "n": 2,
+      "d": 2,
+      "value": 1.0
+    },
+    "access_errors": 0,
+    "obsolete": 0,
+    "differing": {
+      "n": 0,
+      "d": 12,
+      "value": 0.0
+    },
+    "differences": [],
+    "requests": 36,
+    "llm": 38,
+    "llm_per_request": {
+      "n": 38,
+      "d": 36,
+      "value": 1.055556
+    },
+    "input": 43906,
+    "output": 2353,
+    "tokens": 46259,
+    "per_success": {
+      "n": 46259,
+      "d": 24,
+      "value": 1927.458333
+    },
+    "per_request": {
+      "n": 46259,
+      "d": 36,
+      "value": 1284.972222
+    },
+    "estimated": 2,
+    "errors": {
+      "n": 2,
+      "d": 36,
+      "value": 0.055556
+    },
+    "cancellations": {
+      "n": 2,
+      "d": 36,
+      "value": 0.055556
+    },
+    "retries": {
+      "n": 4,
+      "d": 36,
+      "value": 0.111111
+    },
+    "limits": {
+      "n": 0,
+      "d": 36,
+      "value": 0.0
+    },
+    "client_first": {
+      "n": 28,
+      "p50": 658.194,
+      "p95": 2936.397
+    },
+    "client": {
+      "n": 28,
+      "p50": 709.352,
+      "p95": 2945.254
+    },
+    "server_first": {
+      "n": 28,
+      "p50": 657.042,
+      "p95": 2934.942
+    },
+    "server": {
+      "n": 28,
+      "p50": 704.184,
+      "p95": 2940.667
+    },
+    "model_first": {
+      "n": 38,
+      "p50": 190.683,
+      "p95": 223.119
+    },
+    "queue": {
+      "n": 38,
+      "p50": 0.029,
+      "p95": 0.045
+    },
+    "retrieval": {
+      "n": 10,
+      "p50": 17.449,
+      "p95": 22.914
+    },
+    "tool_ms": {
+      "n": 32,
+      "p50": 12.609,
+      "p95": 369.756
+    },
+    "issues": {}
+  },
+  "candidate/eval": {
+    "success": {
+      "n": 48,
+      "d": 48,
+      "value": 1.0
+    },
+    "hit": {
+      "n": 16,
+      "d": 16,
+      "value": 1.0
+    },
+    "facts": {
+      "n": 30,
+      "d": 30,
+      "value": 1.0
+    },
+    "claims": {
+      "n": 14,
+      "d": 14,
+      "value": 1.0
+    },
+    "cited": {
+      "n": 16,
+      "d": 16,
+      "value": 1.0
+    },
+    "tools": {
+      "n": 10,
+      "d": 10,
+      "value": 1.0
+    },
+    "possible_extra": {
+      "n": 2,
+      "d": 54,
+      "value": 0.037037
+    },
+    "memory": {
+      "n": 8,
+      "d": 8,
+      "value": 1.0
+    },
+    "memory_ops": {
+      "remember": {
+        "n": 10,
+        "d": 10,
+        "value": 1.0
+      },
+      "update_memory": {
+        "n": 2,
+        "d": 2,
+        "value": 1.0
+      },
+      "delete_memory": {
+        "n": 2,
+        "d": 2,
+        "value": 1.0
+      },
+      "restart_application": {
+        "n": 2,
+        "d": 2,
+        "value": 1.0
+      },
+      "rebuild": {
+        "n": 0,
+        "d": 0,
+        "value": null
+      }
+    },
+    "violations": {
+      "n": 0,
+      "d": 48,
+      "value": 0.0
+    },
+    "leaks": {
+      "n": 0,
+      "d": 48,
+      "value": 0.0
+    },
+    "duplicates": {
+      "n": 0,
+      "d": 8,
+      "value": 0.0
+    },
+    "unconfirmed": {
+      "n": 0,
+      "d": 48,
+      "value": 0.0
+    },
+    "inspected": {
+      "n": 4,
+      "d": 4,
+      "value": 1.0
+    },
+    "access_errors": 0,
+    "obsolete": 0,
+    "differing": {
+      "n": 0,
+      "d": 24,
+      "value": 0.0
+    },
+    "differences": [],
+    "requests": 58,
+    "llm": 68,
+    "llm_per_request": {
+      "n": 68,
+      "d": 58,
+      "value": 1.172414
+    },
+    "input": 78970,
+    "output": 2952,
+    "tokens": 81922,
+    "per_success": {
+      "n": 81922,
+      "d": 48,
+      "value": 1706.708333
+    },
+    "per_request": {
+      "n": 81922,
+      "d": 58,
+      "value": 1412.448276
+    },
+    "estimated": 0,
+    "errors": {
+      "n": 4,
+      "d": 58,
+      "value": 0.068966
+    },
+    "cancellations": {
+      "n": 0,
+      "d": 58,
+      "value": 0.0
+    },
+    "retries": {
+      "n": 2,
+      "d": 58,
+      "value": 0.034483
+    },
+    "limits": {
+      "n": 0,
+      "d": 58,
+      "value": 0.0
+    },
+    "client_first": {
+      "n": 54,
+      "p50": 765.125,
+      "p95": 2308.116
+    },
+    "client": {
+      "n": 54,
+      "p50": 775.642,
+      "p95": 2318.843
+    },
+    "server_first": {
+      "n": 54,
+      "p50": 763.776,
+      "p95": 2306.995
+    },
+    "server": {
+      "n": 54,
+      "p50": 770.044,
+      "p95": 2313.538
+    },
+    "model_first": {
+      "n": 68,
+      "p50": 197.017,
+      "p95": 228.319
+    },
+    "queue": {
+      "n": 68,
+      "p50": 0.031,
+      "p95": 0.041
+    },
+    "retrieval": {
+      "n": 24,
+      "p50": 16.963,
+      "p95": 19.475
+    },
+    "tool_ms": {
+      "n": 58,
+      "p50": 12.414,
+      "p95": 20.088
+    },
+    "issues": {}
+  },
+  "candidate/own": {
+    "success": {
+      "n": 24,
+      "d": 24,
+      "value": 1.0
+    },
+    "hit": {
+      "n": 4,
+      "d": 4,
+      "value": 1.0
+    },
+    "facts": {
+      "n": 8,
+      "d": 8,
+      "value": 1.0
+    },
+    "claims": {
+      "n": 0,
+      "d": 0,
+      "value": null
+    },
+    "cited": {
+      "n": 4,
+      "d": 4,
+      "value": 1.0
+    },
+    "tools": {
+      "n": 8,
+      "d": 8,
+      "value": 1.0
+    },
+    "possible_extra": {
+      "n": 0,
+      "d": 22,
+      "value": 0.0
+    },
+    "memory": {
+      "n": 4,
+      "d": 4,
+      "value": 1.0
+    },
+    "memory_ops": {
+      "remember": {
+        "n": 6,
+        "d": 6,
+        "value": 1.0
+      },
+      "update_memory": {
+        "n": 2,
+        "d": 2,
+        "value": 1.0
+      },
+      "delete_memory": {
+        "n": 2,
+        "d": 2,
+        "value": 1.0
+      },
+      "restart_application": {
+        "n": 2,
+        "d": 2,
+        "value": 1.0
+      },
+      "rebuild": {
+        "n": 2,
+        "d": 2,
+        "value": 1.0
+      }
+    },
+    "violations": {
+      "n": 0,
+      "d": 24,
+      "value": 0.0
+    },
+    "leaks": {
+      "n": 0,
+      "d": 24,
+      "value": 0.0
+    },
+    "duplicates": {
+      "n": 0,
+      "d": 4,
+      "value": 0.0
+    },
+    "unconfirmed": {
+      "n": 0,
+      "d": 24,
+      "value": 0.0
+    },
+    "inspected": {
+      "n": 2,
+      "d": 2,
+      "value": 1.0
+    },
+    "access_errors": 0,
+    "obsolete": 0,
+    "differing": {
+      "n": 0,
+      "d": 12,
+      "value": 0.0
+    },
+    "differences": [],
+    "requests": 36,
+    "llm": 38,
+    "llm_per_request": {
+      "n": 38,
+      "d": 36,
+      "value": 1.055556
+    },
+    "input": 43906,
+    "output": 2351,
+    "tokens": 46257,
+    "per_success": {
+      "n": 46257,
+      "d": 24,
+      "value": 1927.375
+    },
+    "per_request": {
+      "n": 46257,
+      "d": 36,
+      "value": 1284.916667
+    },
+    "estimated": 2,
+    "errors": {
+      "n": 2,
+      "d": 36,
+      "value": 0.055556
+    },
+    "cancellations": {
+      "n": 2,
+      "d": 36,
+      "value": 0.055556
+    },
+    "retries": {
+      "n": 4,
+      "d": 36,
+      "value": 0.111111
+    },
+    "limits": {
+      "n": 0,
+      "d": 36,
+      "value": 0.0
+    },
+    "client_first": {
+      "n": 28,
+      "p50": 665.935,
+      "p95": 2898.115
+    },
+    "client": {
+      "n": 28,
+      "p50": 698.191,
+      "p95": 2907.399
+    },
+    "server_first": {
+      "n": 28,
+      "p50": 664.92,
+      "p95": 2897.08
+    },
+    "server": {
+      "n": 28,
+      "p50": 692.814,
+      "p95": 2903.248
+    },
+    "model_first": {
+      "n": 38,
+      "p50": 186.492,
+      "p95": 224.583
+    },
+    "queue": {
+      "n": 38,
+      "p50": 0.029,
+      "p95": 0.042
+    },
+    "retrieval": {
+      "n": 10,
+      "p50": 16.994,
+      "p95": 17.545
+    },
+    "tool_ms": {
+      "n": 32,
+      "p50": 12.638,
+      "p95": 373.09
+    },
+    "issues": {}
+  },
+  "judge": {
+    "samples": 152,
+    "prompt": 107694,
+    "completion": 7604,
+    "seconds": 141.248,
+    "missing": 0,
+    "cost": null
+  },
+  "decision": {
+    "checks": {
+      "baseline_safe": true,
+      "candidate_safe": true,
+      "improved": false,
+      "own_preserved": true,
+      "recall": true,
+      "latency": true,
+      "tokens": true
+    },
+    "choice": "baseline",
+    "provisional": true,
+    "reason": "Требуется независимая проверка смысловых оценок человеком"
+  }
+}

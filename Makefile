@@ -46,7 +46,7 @@ guard-mix: writable-run init
 	$(R) python -m bench.mixed guarded
 	python3 -m bench.guard_report $(RUN_ID)
 writable-run:
-	@case "$(RUN_ID)" in hw3-submit) echo "Use a fresh RUN_ID for experiments"; exit 1;; esac
+	@case "$(RUN_ID)" in hw3-plan) echo "Use a fresh RUN_ID for experiments"; exit 1;; esac
 
 test: writable-run
 	bash ops/test.sh
@@ -58,8 +58,8 @@ judge: writable-run init
 	$(R) python -m bench.grade
 	python3 -m bench.stats $(RUN_ID)
 verify-evidence:
-	python3 -m bench.verify hw3-submit
+	python3 -m bench.verify hw3-plan
 tables:
-	python3 -m bench.report hw3-submit
+	python3 -m bench.report hw3-plan
 review:
-	python3 -m bench.evidence hw3-submit --review
+	python3 -m bench.evidence hw3-plan --review

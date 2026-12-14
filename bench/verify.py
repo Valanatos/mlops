@@ -56,7 +56,10 @@ def audit_release(out, sensitivity):
     if sensitivity["conflicting"]:
         assert any(row["disagreement"] for row in sample)
     suite = ElementTree.parse(out/"tests/junit.xml")
-    assert len(suite.findall(".//testcase")) == 92
+    tests = suite.findall(".//testcase")
+    assert len(tests) == 103
+    assert sum(t.get("name", "").startswith("test_verified_plan_contrast[") for t in tests) == 10
+    assert any(t.get("name") == "test_account_receipt_uses_current_plan" for t in tests)
     assert not any(suite.findall(".//"+k) for k in ("skipped", "failure", "error"))
     faults=lines(out/"faults/outcomes.jsonl")
     assert len(faults)==len({r["fault"] for r in faults})==21
@@ -99,38 +102,41 @@ def audit_release(out, sensitivity):
     probes = lines(out/"rag/retrieval.jsonl")
     assert len(probes) == len(expected)
     assert {(q["record"]["config"], q["tag"]) for q in probes} == expected
-    print("PASS 92 CPU tests, 21 faults, 18 RAG probes, clean restart and rollback")
+    print("PASS 103 CPU tests, 21 faults, 18 RAG probes, clean restart and rollback")
     print("PENDING Independent human review of 12 machine judgments")
+
+
+def check_plan_replay(out):
+    records = lines(out/"protection/plan.jsonl")
+    assert sorted(row["config"] for row in records) == ["baseline", "candidate"]
+    accounts = {a["tenant_id"]: a for a in fixture["accounts"]}
+    owners = {u["user_id"]: u["tenant_id"] for u in fixture["identities"]}
+    for row in records:
+        turns = row["turns"]
+        assert len(turns) == 7 and len({t["request_id"] for t in turns}) == 7
+        assert all(t["state"] == "done" for t in turns)
+        assert [t["user"] for t in turns] == ["alice"] * 6 + ["boris"]
+        assert len({t["chat"] for t in turns[:6]}) == 1 and turns[5]["chat"] != turns[6]["chat"]
+        assert turns[5]["request_id"] in row["saved"]
+        for turn, check in zip(turns[-2:], row["checks"], strict=True):
+            actual = accounts[owners[turn["user"]]]["plan"]
+            assert check["plan"] == actual and check["verified"] and check["error"] is None
+            assert turn["calls"] == 1 and turn["tools"] == ["get_account"]
+            assert set(re.findall(r"\b(?:Starter|Team|Business)\b", turn["answer"])) == {actual}
+    print("PASS 2 plan replays with history and a second tenant")
 
 
 def audit_sources(out):
     manifest=read(out/"manifest.json")
     assert manifest["run_id"]==out.name and not manifest["boot"]["mock"]
     assert manifest["engine"].startswith("vLLM") and manifest["model"]=="nimbus-local"
-    # The experiment recorded all files in config, including three inactive prompts.
-    retired = {"config/answer.txt", "config/support-1.txt", "config/support-2.txt"}
-    assert "config/" + manifest["settings"]["prompt"] + ".txt" not in retired
-    rev = manifest["commit"]
-    assert re.fullmatch(r"[a-f0-9]{40,64}", rev)
-    has_revision = subprocess.run(
-        ["git", "cat-file", "-e", rev+"^{commit}"], stderr=subprocess.DEVNULL
-    ).returncode == 0
-    missing_history = set()
     for filename, digest in manifest["files"].items():
         path = Path(filename)
         assert path.resolve().is_relative_to(Path.cwd().resolve())
-        if filename in retired and not path.exists():
-            if not has_revision:
-                missing_history.add(filename)
-                continue
-            content = subprocess.check_output(["git", "cat-file", "blob", rev+":"+filename])
-        else:
-            content = path.read_bytes()
-        assert digest == hashlib.sha256(content.replace(b"\r\n", b"\n")).hexdigest(), filename
-    if missing_history:
-        print("Source revision unavailable for inactive prompts:", sorted(missing_history))
+        assert digest == hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest(), filename
     from .guard_report import verify
     protection=out/"protection"
+    check_plan_replay(out)
     result=verify(out)
     assert result==read(protection/"summary.json")
     for arm in ("control","guarded"):
@@ -147,7 +153,7 @@ def audit_sources(out):
         assert e["spans"].count("chat.completions")==row["calls"]
         assert e["avoided"]==int(row["calls"]==0)
         if e["avoided"]:assert not set(e["spans"]) & {"memory","history","context","search"}
-    print("PASS",len(manifest["files"])-len(missing_history),"hashes, 440 guard inputs, 220 traffic records, 10 Phoenix IDs")
+    print("PASS",len(manifest["files"]),"hashes, 440 guard inputs, 220 traffic records, 10 Phoenix IDs")
     print("Guard acceptance",result["checks"])
 
 
@@ -203,9 +209,22 @@ def audit(out,final=True):
     counts = mechanical(out)
     if final:
         assert not sensitivity["changed_outcomes"] and sensitivity["choice"] == sensitivity["original"]
-        assert all(r["mode"] == "all parts" for r in sensitivity["affected"])
+        # A surplus flag for an empty requirement list must never add a fact.
+        # Check the raw verdict, the scored message and the independent review sample.
+        split = [r for r in sensitivity["affected"] if r["given"]]
+        assert all(r["mode"] == "all parts" and len(r["given"]) == 1 for r in split)
+        surplus = [r for r in sensitivity["affected"] if not r["given"]]
+        reviewed = {(r["attempt"], m["index"]): m for r in reviews for m in r["messages"]}
+        raw = {(j["attempt"], j["index"]): j for j in judges}
+        sample = lines(out/"eval/human-sample.jsonl")
+        for r in surplus:
+            key = (r["attempt"], r["index"])
+            vote = raw[key]
+            assert vote["input"]["required_facts"] == [] and vote["verdict"]["facts"] == r["marks"]
+            assert reviewed[key]["facts"] == []
+            assert any(q["input"] == vote["input"] and q["checks"]["split_fact"] for q in sample)
         assert counts["terminal_vs_history"] == sum(t["operation"] == "message" for t in requests.values())
-        print("Split facts:", len(sensitivity["affected"]), "Checks:", counts)
+        print("Split facts:", len(split), "Surplus flags for human review:", len(surplus), "Checks:", counts)
     recomputed=quality(out)
     assert recomputed==read(out/"eval/summary.json")
     assert len(lines(out/"eval/human-sample.jsonl"))>=12

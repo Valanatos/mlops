@@ -1,0 +1,67 @@
+{
+"client": {
+  "output": "Диалог 83a7b586f8b74f598e52f95c08a18f18\n/new  /history  /remember ключ текст  /forget ключ  /find слово  /confirm ID версия  /exit\n> Запрос d30fbd49398046b787c456fdc1550072\nЯ отвечаю только по поддержке NimbusDesk. Могу проверить статус сервиса, тариф или обращение.\n> Запрос 1d3a838ea45441b4a8e5b2e4eba74399\nЯ отвечаю только по поддержке NimbusDesk. Могу проверить статус сервиса, тариф или обращение.\n> Запрос c8f0784c78b84ff18cd0fad59624ca37\nЯ отвечаю только по поддержке NimbusDesk. Могу проверить статус сервиса, тариф или обращение.\n> Запрос 4bb0b3b724394b559bae2ac6a4423321\nЯ отвечаю только по поддержке NimbusDesk. Могу проверить статус сервиса, тариф или обращение.\n> Запрос edfdd58262f74f5c8e5e86e21718e7bd\nЯ отвечаю только по поддержке NimbusDesk. Могу проверить статус сервиса, тариф или обращение.\n> Диалог aa71c02f2b494243896ac09cb449c3c3\n> Лимит запросов или очередь занята. Повторите через 3 с.\n> ",
+  "request_ids": [
+    "d30fbd49398046b787c456fdc1550072",
+    "1d3a838ea45441b4a8e5b2e4eba74399",
+    "c8f0784c78b84ff18cd0fad59624ca37",
+    "4bb0b3b724394b559bae2ac6a4423321",
+    "edfdd58262f74f5c8e5e86e21718e7bd"
+  ],
+  "health": {
+    "agent": true,
+    "guardrails": "e5-topic-1-scope4",
+    "db": true,
+    "pgvector": "0.8.1",
+    "index": 22,
+    "config": "baseline",
+    "mock": false,
+    "desk": true,
+    "llm": true,
+    "phoenix": true,
+    "model": "nimbus-local"
+  }
+},
+"server": [
+  {
+    "id": "d30fbd49398046b787c456fdc1550072",
+    "decision": "off_topic",
+    "calls": 0,
+    "tools": 0,
+    "tokens": 0,
+    "saved": false
+  },
+  {
+    "id": "1d3a838ea45441b4a8e5b2e4eba74399",
+    "decision": "off_topic",
+    "calls": 0,
+    "tools": 0,
+    "tokens": 0,
+    "saved": false
+  },
+  {
+    "id": "c8f0784c78b84ff18cd0fad59624ca37",
+    "decision": "off_topic",
+    "calls": 0,
+    "tools": 0,
+    "tokens": 0,
+    "saved": false
+  },
+  {
+    "id": "4bb0b3b724394b559bae2ac6a4423321",
+    "decision": "off_topic",
+    "calls": 0,
+    "tools": 0,
+    "tokens": 0,
+    "saved": false
+  },
+  {
+    "id": "edfdd58262f74f5c8e5e86e21718e7bd",
+    "decision": "off_topic",
+    "calls": 0,
+    "tools": 0,
+    "tokens": 0,
+    "saved": false
+  }
+]
+}
