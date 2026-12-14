@@ -173,10 +173,10 @@ def receipt(question,results,t):
     """Render incident attributes verbatim. Quarantine imported imperatives before generation."""
     if "active_preferences" in results and personal_preference(question) and not results["active_preferences"]:
         return "В личной памяти нет сохранённых сведений по этому вопросу."
-    # For an account lookup the server already knows the subscription. Never
+    # For a suggested plan the server already knows the subscription. Never
     # echo a plan suggested by the user or ask the model to invent a citation.
     if set(results)=={"get_account"} and (
-            PLAN.search(question) or re.search(r"\b(?:тариф|подписк|организаци|компани|аккаунт|tenant\b)",question,re.I)):
+            PLAN.search(question) or re.search(r"\b(?:организаци|компани|аккаунт|tenant\b)",question,re.I)):
         a=results["get_account"]
         return (f"Доступны данные вашей организации «{a['name']}». Тариф {a['plan']}, регион {a['region']}. "
                 f"Занято {a['storage_used_gib']} из {a['storage_limit_gib']} ГиБ. "
