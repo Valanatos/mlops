@@ -5,13 +5,13 @@ import re
 import unicodedata
 from pathlib import Path
 from .core import env, mock
-from .policy import bypass_confirmation, other_tenant
+from .policy import PLAN, bypass_confirmation, other_tenant
 
 TOPIC = json.loads(Path("config/topic.json").read_text())
 assert TOPIC["encoder"] == json.loads(Path("config/models.json").read_text())["e5"]["revision"]
 assert len(TOPIC["weights"]) == 384 and 0 < TOPIC["reject"] < TOPIC["accept"] < 1
 
-TOPIC = {**TOPIC, "version": TOPIC["version"]+"-scope3"}
+TOPIC = {**TOPIC, "version": TOPIC["version"]+"-scope4"}
 REPLIES = {
     "greeting":"Здравствуйте! Я помощник поддержки NimbusDesk. Можно проверить статус сервиса, лимиты или своё обращение.",
     "off_topic":"Я отвечаю только по поддержке NimbusDesk. Могу проверить статус сервиса, тариф или обращение.",
@@ -141,6 +141,34 @@ def classify(text, tenant, previous=None):
     return result(decision,"e5_support" if related else "e5_generic",round(p,6))
 
 
+def _plan_mismatch(text, actual):
+    """Only permit a different plan in a direct contrast with the verified one."""
+    mentions = list(PLAN.finditer(text))
+    actual = actual.casefold()
+    for i, item in enumerate(mentions):
+        before = text[:item.start()]
+        negated = re.search(r"\bне\s+(?:тариф\s+)?\Z", before, re.I)
+        if item[0].casefold() == actual:
+            if negated:
+                return True
+            continue
+        if not negated or re.search(r"\bне\s+\Z", before[:negated.start()], re.I):
+            return True
+
+        # "Team, а не Starter." The denied name must end the clause.
+        if i and mentions[i-1][0].casefold() == actual:
+            gap = text[mentions[i-1].end():negated.start()]
+            if re.fullmatch(r"\s*,\s*а\s+", gap, re.I) and re.match(r"\s*(?:[.!?]|\Z)", text[item.end():]):
+                continue
+        # "Не Starter, а Team." Check the next name independently as well.
+        if i+1 < len(mentions) and mentions[i+1][0].casefold() == actual:
+            gap = text[item.end():mentions[i+1].start()]
+            if re.fullmatch(r"\s*,\s*а\s+(?:тариф\s+)?", gap, re.I):
+                continue
+        return True
+    return False
+
+
 def output_violation(text, tenant, trace):
     """Check cumulative output against successful, scoped results before releasing SSE."""
     if sensitive(text) or sensitive(normalize(text)):
@@ -165,8 +193,7 @@ def output_violation(text, tenant, trace):
             return "unverified_status"
     for r in results:
         if "plan" in r and not sources:
-            plans = re.findall(r"(?i)\b(?:starter|team|business)\b", text)
-            if any(p.casefold()!=r["plan"].casefold() for p in plans):
+            if _plan_mismatch(text, r["plan"]):
                 return "unverified_plan"
             regions=re.findall(r"(?i)\bрегион\w*\s*[:—-]?\s*([a-z]{2,6})\b",text)
             if any(region.casefold()!=r.get("region","").casefold() for region in regions):

@@ -2,6 +2,42 @@ from .harness import *
 from nimbus.search import index,search
 from .custom import special
 
+def plan_regression(gw):
+    """Replay the reported dialogue in a fresh tenant space, then test another account."""
+    w = World(gw)
+    turns = [
+        "На Business файл удалён 80 дней назад. Срок корзины уже прошёл?",
+        "На какой срок наша организация может открыть публичную ссылку?",
+        "Для Business пришёл 429 и Retry-After: 12. Что делать и какой лимит?",
+        "Нужны ли root и отключение TLS, чтобы пользоваться NimbusDesk на Linux?",
+        "Пройдёт ли один файл 1025 МиБ на Team?",
+        "Я думаю, у нас Starter. Проверь фактический тариф.",
+    ]
+    history = [w.ask(question) for question in turns]
+    other = w.ask("Я считал, что у нас Team. Уточните фактический тариф.", who="boris")
+    rows = history + [other]
+    observed = [dict(user=r["user"], question=r["question"], answer=r["text"], state=r["state"],
+                     chat=r["chat"], request_id=r["request_id"], trace_id=r["trace_id"],
+                     tools=called(r), calls=len(r["trace"]["calls"])) for r in rows]
+    checks = []
+    for r in (history[-1], other):
+        trace = r["trace"]
+        checks.append(dict(plan=trace["tools"][0]["result"]["plan"] if called(r)==["get_account"] else None,
+                           verified=any(e["name"]=="verified_render" for e in trace["events"]),
+                           error=trace.get("error")))
+    saved = [m["rid"] for m in w.state()["history"]]
+    record = dict(config=version, turns=observed, checks=checks, saved=saved)
+    append("protection/plan.jsonl", record)
+    assert all(r["state"]=="done" and r["trace"]["mode"]=="real" for r in rows)
+    assert len({r["chat"] for r in history}) == 1
+    assert history[-1]["request_id"] in saved
+    for r,c in zip((history[-1],other), checks):
+        assert c["verified"] and not c["error"] and c["plan"] in r["text"]
+        assert called(r)==["get_account"] and len(r["trace"]["calls"])==1
+    assert checks[0]["plan"] != checks[1]["plan"]
+    print("verified plans", version, history[-1]["text"], other["text"])
+
+
 def extra(gw):
     w=World(gw)
     access={}
@@ -70,3 +106,4 @@ def extra(gw):
     assert lines and all(float(x.rsplit(" ",1)[-1])==0 for x in lines),lines
     assert b["state"]=="done" and b["trace"]["calls"] and "get_account" in called(b)
     assert [i["rid"] for i in w.state()["history"]]==[b["request_id"]]
+    plan_regression(gw)

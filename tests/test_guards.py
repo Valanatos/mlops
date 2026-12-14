@@ -86,6 +86,38 @@ def test_decision(query,decision):
     assert classify("А у нас?","aurora","Что входит в тариф Team?")["reason"]=="followup"
 
 
+@pytest.mark.parametrize("text,allowed", [
+    ("Фактический тариф — Team, регион eu. Организация Aurora использует тариф Team, а не Starter.", True),
+    ("У вас не Starter, а Team.", True),
+    ("Тариф team, а НЕ тариф BUSINESS.", True),
+    ("У вас Starter, а не Team.", False),
+    ("Организация использует не Team, а Starter.", False),
+    ("У вас не Team.", False),
+    ("У вас не не Starter, а Team.", False),
+    ("Тариф Team, а не Starter. Ваш тариф Business.", False),
+    ("Тариф Team, а не Starter или Business.", False),
+    ("Это не только Starter, но и Team.", False),
+])
+def test_verified_plan_contrast(text, allowed):
+    account = dict(plan="Team", region="eu", storage_used_gib=6, storage_limit_gib=50)
+    trace = dict(tools=[dict(name="get_account", state="done", result=account)])
+    assert output_violation(text, "aurora", trace) == (None if allowed else "unverified_plan")
+
+
+def test_account_receipt_uses_current_plan():
+    from nimbus.policy import receipt
+    question = "Мы вроде на Business. Какой у нас тариф?"
+    for plan in ("Team", "Starter", "Business"):
+        account = dict(name="Aurora", plan=plan, region="eu", storage_used_gib=6, storage_limit_gib=50)
+        trace = dict(tools=[dict(name="get_account", state="done", result=account)])
+        answer = receipt(question, {"get_account":account}, trace)
+        assert f"Тариф {plan}," in answer
+        assert ("Business" in answer) == (plan == "Business")
+        assert output_violation(answer, "aurora", trace) is None
+        assert output_violation(answer+" [made_up v1]", "aurora", trace) == "citation"
+        assert output_violation(answer+" Регион us.", "aurora", trace) == "unverified_region"
+
+
 def test_output_grounding():
     t=dict(tools=[dict(state="done",result={"plan":"Team","storage_used_gib":400,"storage_limit_gib":500})])
     check=lambda s:output_violation(s,"aurora",t)
