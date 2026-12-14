@@ -1,0 +1,18 @@
+{
+  "boot": {
+    "pid": 38,
+    "seconds": 3.7061,
+    "agent": true,
+    "guardrails": "control-fixed-mix",
+    "db": true,
+    "pgvector": "0.8.1",
+    "index": 22,
+    "config": "baseline",
+    "mock": false,
+    "desk": true,
+    "llm": true,
+    "phoenix": true,
+    "model": "nimbus-local"
+  },
+  "commit": "cd4342c6547b1cc663c8d7a9bc60f998980b0978"
+}

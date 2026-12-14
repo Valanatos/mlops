@@ -1,0 +1,12 @@
+*
+!requirements.lock
+!config
+!config/**
+!nimbus
+!nimbus/**
+!ops
+!ops/**
+**/__pycache__
+**/*.pyc
+!.local/wheels/*.whl
+!.local/wheels/ready

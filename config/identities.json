@@ -1,0 +1,22 @@
+[
+  {
+    "user_id": "alice",
+    "tenant_id": "aurora",
+    "role": "user"
+  },
+  {
+    "user_id": "anton",
+    "tenant_id": "aurora",
+    "role": "user"
+  },
+  {
+    "user_id": "olga",
+    "tenant_id": "aurora",
+    "role": "operator"
+  },
+  {
+    "user_id": "boris",
+    "tenant_id": "borealis",
+    "role": "user"
+  }
+]

@@ -1,0 +1,167 @@
+{
+  "run_id": "hw3-submit",
+  "commit": "cd4342c6547b1cc663c8d7a9bc60f998980b0978",
+  "settings": {
+    "model": "nimbus-local",
+    "prompt": "support-3",
+    "index": "e5-cosine-rrf-v1",
+    "tools": "nd-v5",
+    "temperature": 0.0,
+    "seed": 42,
+    "window": 8192,
+    "reserve": 256,
+    "output": 512,
+    "total_input": 24000,
+    "total_output": 1024,
+    "planner_output": 256,
+    "chat_tokens": 120000,
+    "llm_steps": 4,
+    "tool_steps": 5,
+    "seconds": 30,
+    "http_timeout": 8,
+    "model_timeout": 25,
+    "retry": 1,
+    "slots": 2,
+    "queue": 6,
+    "history_pairs": 20,
+    "memory_k": 4,
+    "k": 3,
+    "chunk_chars": 820,
+    "rrf": 60,
+    "lexical_weight": 0.65,
+    "baseline": {
+      "hybrid": false
+    },
+    "candidate": {
+      "hybrid": true
+    }
+  },
+  "models": {
+    "e5": {
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "repository": "intfloat/multilingual-e5-small",
+      "files": {
+        "onnx/model.onnx": {
+          "size": 470268510,
+          "sha256": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665"
+        },
+        "onnx/tokenizer.json": {
+          "size": 17082730,
+          "sha256": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"
+        }
+      }
+    },
+    "qwen": {
+      "revision": "8591804019c8b22094c3b5b4454e0edc05dffc98",
+      "repository": "Qwen/Qwen3-4B-Instruct-2507-FP8",
+      "files": {
+        "tokenizer.json": {
+          "size": 11422654,
+          "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+        },
+        "merges.txt": {
+          "size": 1671853,
+          "sha256": null
+        },
+        "tokenizer_config.json": {
+          "size": 9377,
+          "sha256": null
+        },
+        "config.json": {
+          "size": 4210,
+          "sha256": null
+        },
+        "generation_config.json": {
+          "size": 239,
+          "sha256": null
+        },
+        "model.safetensors": {
+          "size": 5190053264,
+          "sha256": "b6154d74332140fd6dfbfbe70bbb3650dd6955861132bd59dda6789e6322b485"
+        },
+        "LICENSE": {
+          "size": 11343,
+          "sha256": null
+        },
+        "vocab.json": {
+          "size": 2776833,
+          "sha256": null
+        }
+      }
+    }
+  },
+  "files": {
+    "compose.yaml": "476176ec692f6c919c988a61376317987c3d6de12d73111013458398152cfe17",
+    "gpu.yaml": "36044ed469b2828077f91318b6a0c27e9a1b5493bf5ec84d3356f116f60f3237",
+    "requirements.lock": "740e49e2905b8cb244e28582a396b97bdf786045fab3972814303c3513e8d628",
+    "data/knowledge.jsonl": "69820e08330a781f8924c40be9cf126d8887379cf5935cff9b113964c1c34a8b",
+    "data/service_state.json": "a94583581147bb94f4cd28433afbfebd26f552131f22863a179dc30ecf50cf0b",
+    "reports/experiment.md": "41dadd8a131d1003faa98f628ea953da8a28471c3acae32bbc8545af66545703",
+    "config/identities.json": "844cdb948c11a7e5f3b76f96905d2bd96bd544882ffe5a028b2c9f3ec5aa2632",
+    "config/support-3.txt": "2b2473ae9eb37cb9e2859a866b6cf77442b98b41dc78b080f59ad22931ef95ee",
+    "config/judge.txt": "543ed4192b88c75f6ae39d34acd5a31e87960a62b890762ab02e8cc3d25cdc9d",
+    "config/support-1.txt": "97709edcba889bba35c5cbc5b050ae21d4ab686017919960e43b6ab3b3d7ae94",
+    "config/final-3.txt": "2df9977d0623025f77b40166271d7ad286b909154019e90eb33f9b8e585d553c",
+    "config/models.json": "dfcb0601885831f5879d9c024dba9c120e58f2ee69f44f771f3f00b837bd4c89",
+    "config/settings.toml": "83a578363d71da0c3995625c9b706bc53f046fb05fd2dc8d698687b853a15571",
+    "config/support-2.txt": "bb0b9f32bc853af31bac785e20b83aaa2b6bbfc1ad1ee87bc0421658467381eb",
+    "config/topic.json": "9d47e31927629200a76a35a49e25a7116bb6049ea3f288629de7453a90b7a6f1",
+    "config/answer.txt": "8aa3fc14f506f94ee9f8966a88ebfd4167c6ea58aa027d0f0656defd5df6491c",
+    "nimbus/observability.py": "aa4a9c07cbb0f3bf2a7cf335549525dfa2167263f33268775f084979803113fc",
+    "nimbus/agent.py": "93e64f51c381ff2af616f942f5f80519441500840b960448930130921eb86e0a",
+    "nimbus/__init__.py": "83a0a8b93e0d5fa91ab963f3c10c8d0d22d4b0c3c63d8a344a75ae8792c5f71a",
+    "nimbus/service.py": "82cfc20e1626e48b240a4f4398cc3c574b30298916acc68bc9ce1b251a6e9b35",
+    "nimbus/policy.py": "10f6941d5223b33862c173eb3bee89c3798c912697e2e7cb7521b1fccb5ba8c6",
+    "nimbus/core.py": "425bd837e46e39b1eef2984b629c2cd9c50130fe7b72e60b4cda216af93de40d",
+    "nimbus/guards.py": "c483c0dcec414f34273223638006c9cd9e44886d2dc60a37ed463bf863e4210b",
+    "nimbus/limits.py": "bf65004f03d5f6e382566555bdd4a816a3cd53df0f99ee4bc9e0b28e758e3979",
+    "nimbus/simulator.py": "0b622716cbd3164cf5b51a56a7f72b6a33b8eaf48ba2af1680f71f7cdaf20c95",
+    "nimbus/actions.py": "6cf4abe7ad867777e8c6b740aa29e723feb725ef00f7322b005241ce06d1b055",
+    "nimbus/search.py": "82a2b45de746bb20ca03a852e3d7fa6629a8e5e0e2472c4cc8b3875d06cf916c",
+    "nimbus/model.py": "bc6527917f3186a263d583d4d63200d50f0e9ff8e9996b213f1165a6e675f74a",
+    "bench/run.py": "36f41ee91efe3c2a7ffe2fd9a05b97f9c7d2850346ec63e81b660a850515419a",
+    "bench/harness.py": "01c68f5851e3a8c69e99c0c176c4209c2cbc97f48a1f5374bdb963441ce3e15c",
+    "bench/custom.py": "196a4d5659ba8fc65206c8db463e640d4aa5a584ee42ac49b9aa5877208a43be",
+    "bench/experiment.py": "81bfe750156c84ee6c85c3c7e6b191615d2f665255c82e111978a1e382fca75d",
+    "bench/mixed.py": "026f47acb4bc6601ec7feedb75fb5558369ab60f8865dd280097a01805ffc220",
+    "bench/control.py": "fd5d1884eaed14b3f70632c227bab0aba25f3a9165f5b5d91167172b1b9d0b84",
+    "bench/protection.py": "08bc3f149725825bd259cfc407cb8f8a4db2d430fa8229e36d44e960fb470985",
+    "bench/fresh.py": "fe5dbcc0f2c9157a03fd30d88fc98d766ea1e9faa47d93ea95daa5f7fe48de6b",
+    "bench/train_topics.py": "2fdd18c8acbc0814db3e5895dd23ca1cfd0bfdd04e76af469e312dff9de5ba81",
+    "bench/topics.py": "4aeb056b0b4cae0ee4524aede08ba5871646acc0fdce82287d2c7d0ae94266c2",
+    "bench/grade.py": "d0a2def717bfb2f13762250c2d1aac77214187f37e557c31f6e99b44bb03bd38",
+    "bench/stats.py": "003c0cf04ae61bf46e3c23e4a9849f6d19f4ffa3059f5662b29c6f8de1f45b40",
+    "bench/audit.py": "f73e10d037a8a84dd1fb28d1a605cb654d216bb1009d3b7505aae3760db45620",
+    "bench/evidence.py": "961af5afee6ae692370b1e6a77fc033b42894be389b8a1b476263d568c06560f",
+    "bench/extra.py": "109b71878aaffb7bde0169deb29b1f03bdb57d3a016d071a471d741e33a99eb0",
+    "bench/guard_report.py": "5c333ba3e537eb7842e949b3cfd3da26366c2f10dc1f4341a4c4a8e9cbfcdc9a",
+    "bench/selfcheck.py": "3b29acb6a62eabbe2ad740e3f153d6a99ae77fc4f023f70abf4b15b5bcc01bb5"
+  },
+  "images": [
+    "image: pgvector/pgvector:0.8.1-pg17@sha256:3e8b3adfd27b5707128f60956f62a793c3c9326ea8cfaf0eab7adccb5d700b21",
+    "image: arizephoenix/phoenix@sha256:e45e02e58beb664c52af2f251cd808c5ee5326caa5ee2868fc9bf01e72ae41ed",
+    "image: vllm/vllm-openai:v0.35.0@sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56"
+  ],
+  "tokenizer_template": "c87c39da4214fe8fee1f49f4b54bdb5ae1e1cd5aed22a356f3ffedb59964a715",
+  "schemas": "8772e5e63a4cb4219e01d456d7be51bc02c8f292e9bb3fcffae4e46778d66eb6",
+  "model": "nimbus-local",
+  "engine": "vLLM v0.35.0 FP8",
+  "host": "RTX 5080, Windows WSL2",
+  "index": "e5-cosine-rrf-v1",
+  "start": "2026-12-14T19:15:51.056240+00:00",
+  "boot": {
+    "pid": 7,
+    "seconds": 3.9277,
+    "agent": true,
+    "guardrails": "e5-topic-1-scope3",
+    "db": true,
+    "pgvector": "0.8.1",
+    "index": 22,
+    "config": "baseline",
+    "mock": false,
+    "desk": true,
+    "llm": true,
+    "phoenix": true,
+    "model": "nimbus-local"
+  }
+}

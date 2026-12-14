@@ -1,0 +1,293 @@
+Excerpt of local clone run. Build progress, ANSI warnings and startup polling omitted.
+cd4342c6547b1cc663c8d7a9bc60f998980b0978
+OK: 27 documents; 22 current; 4 identities; 48 scenarios.
+Fixture consistency only; application correctness and LLM quality are not evaluated.
+ Container nimbus3-llm-1 Stopping
+ Container nimbus3-llm-1 Stopped
+name, memory.free [MiB]
+NVIDIA GeForce RTX 5080, 13490 MiB
+first make up
+python3 ops/env.py ".env"
+mkdir -p artifacts/hw3-submit
+test -s requirements.lock
+bash ops/compose.sh build bootstrap
+ Image nimbusdesk-hw3:verifycd4342c Building
+ Image nimbusdesk-hw3:verifycd4342c Built
+qwen tokenizer_config.json 9377
+qwen merges.txt 1671853
+qwen config.json 4210
+qwen generation_config.json 239
+qwen LICENSE 11343
+qwen vocab.json 2776833
+qwen tokenizer.json 11422654
+e5 onnx/tokenizer.json 17082730
+e5 onnx/model.onnx 470268510
+qwen model.safetensors 5190053264
+bash ops/compose.sh up -d
+ Network nbdeskcd4342c_default Creating
+ Volume nbdeskcd4342c_hf Creating
+ Volume nbdeskcd4342c_pg Creating
+ Volume nbdeskcd4342c_phx Creating
+ Volume nbdeskcd4342c_hf Created
+ Volume nbdeskcd4342c_pg Created
+ Volume nbdeskcd4342c_phx Created
+ Network nbdeskcd4342c_default Created
+ Container nbdeskcd4342c-phoenix-1 Creating
+ Container nbdeskcd4342c-llm-1 Creating
+ Container nbdeskcd4342c-db-1 Creating
+ Container nbdeskcd4342c-db-1 Created
+ Container nbdeskcd4342c-bootstrap-1 Creating
+ Container nbdeskcd4342c-llm-1 Created
+ Container nbdeskcd4342c-phoenix-1 Created
+ Container nbdeskcd4342c-bootstrap-1 Created
+ Container nbdeskcd4342c-desk-1 Creating
+ Container nbdeskcd4342c-desk-1 Created
+ Container nbdeskcd4342c-agent-1 Creating
+ Container nbdeskcd4342c-agent-1 Created
+ Container nbdeskcd4342c-phoenix-1 Starting
+ Container nbdeskcd4342c-db-1 Starting
+ Container nbdeskcd4342c-llm-1 Starting
+ Container nbdeskcd4342c-phoenix-1 Started
+ Container nbdeskcd4342c-db-1 Started
+ Container nbdeskcd4342c-db-1 Waiting
+ Container nbdeskcd4342c-llm-1 Started
+ Container nbdeskcd4342c-db-1 Healthy
+ Container nbdeskcd4342c-bootstrap-1 Starting
+ Container nbdeskcd4342c-bootstrap-1 Started
+ Container nbdeskcd4342c-bootstrap-1 Waiting
+ Container nbdeskcd4342c-bootstrap-1 Exited
+ Container nbdeskcd4342c-desk-1 Starting
+ Container nbdeskcd4342c-desk-1 Started
+ Container nbdeskcd4342c-agent-1 Starting
+ Container nbdeskcd4342c-agent-1 Started
+make health
+python3 ops/env.py ".env"
+mkdir -p artifacts/hw3-submit
+bash ops/compose.sh ps
+NAME                      IMAGE                                                                                                  COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+nbdeskcd4342c-agent-1     nimbusdesk-hw3:verifycd4342c                                                                           "python -m uvicorn n…"   agent     8 seconds ago   Up Less than a second    127.0.0.1:18088->8080/tcp
+nbdeskcd4342c-db-1        pgvector/pgvector:0.8.1-pg17@sha256:3e8b3adfd27b5707128f60956f62a793c3c9326ea8cfaf0eab7adccb5d700b21   "docker-entrypoint.s…"   db        8 seconds ago   Up 7 seconds (healthy)   5432/tcp
+nbdeskcd4342c-desk-1      nimbusdesk-hw3:verifycd4342c                                                                           "python -m uvicorn n…"   desk      8 seconds ago   Up Less than a second
+nbdeskcd4342c-llm-1       vllm/vllm-openai:v0.35.0@sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56       "vllm serve /model -…"   llm       8 seconds ago   Up 7 seconds             8000/tcp
+nbdeskcd4342c-phoenix-1   arizephoenix/phoenix@sha256:e45e02e58beb664c52af2f251cd808c5ee5326caa5ee2868fc9bf01e72ae41ed           "/usr/bin/python3.13…"   phoenix   8 seconds ago   Up 7 seconds             127.0.0.1:16016->6006/tcp
+bash ops/compose.sh exec -T agent python -m ops.health
+{'agent': True, 'guardrails': 'e5-topic-1-scope3', 'db': True, 'pgvector': '0.8.1', 'index': 22, 'config': 'baseline', 'mock': False, 'desk': True, 'llm': True, 'phoenix': True, 'model': 'nimbus-local'}
+real	2m40.279s
+user	0m2.337s
+sys	0m1.537s
+python3 ops/env.py ".env"
+mkdir -p artifacts/hw3-submit
+bash ops/compose.sh run --rm --no-deps -T bootstrap
+ Container nbdeskcd4342c-bootstrap-run-0f0b45f1133c Creating
+ Container nbdeskcd4342c-bootstrap-run-0f0b45f1133c Created
+{'chunks': 27, 'current': 22}
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'artifacts/hw3-submit/repro/cli.json'
+ Container nbdeskcd4342c-llm-1 Stopping
+ Container nbdeskcd4342c-llm-1 Stopped
+ Container nimbus3-llm-1 Starting
+ Container nimbus3-llm-1 Started
+python3 ops/env.py ".env"
+mkdir -p artifacts/hw3-submit
+bash ops/compose.sh ps
+NAME                IMAGE                                                                                                  COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+nimbus3-agent-1     nimbusdesk-hw3:dev                                                                                     "python -m uvicorn n…"   agent     19 minutes ago   Up 19 minutes             127.0.0.1:8080->8080/tcp
+nimbus3-db-1        pgvector/pgvector:0.8.1-pg17@sha256:3e8b3adfd27b5707128f60956f62a793c3c9326ea8cfaf0eab7adccb5d700b21   "docker-entrypoint.s…"   db        28 hours ago     Up 33 minutes (healthy)   5432/tcp
+nimbus3-desk-1      nimbusdesk-hw3:dev                                                                                     "python -m uvicorn n…"   desk      19 minutes ago   Up 19 minutes
+nimbus3-llm-1       vllm/vllm-openai:v0.35.0@sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56       "vllm serve /model -…"   llm       24 hours ago     Up Less than a second     8000/tcp
+nimbus3-phoenix-1   arizephoenix/phoenix@sha256:e45e02e58beb664c52af2f251cd808c5ee5326caa5ee2868fc9bf01e72ae41ed           "/usr/bin/python3.13…"   phoenix   28 hours ago     Up 33 minutes             127.0.0.1:6006->6006/tcp
+bash ops/compose.sh exec -T agent python -m ops.health
+{'agent': True, 'guardrails': 'e5-topic-1-scope3', 'db': True, 'pgvector': '0.8.1', 'index': 22, 'config': 'baseline', 'mock': False, 'desk': True, 'llm': True, 'phoenix': True, 'model': 'nimbus-local'}
+cd4342c6547b1cc663c8d7a9bc60f998980b0978
+Verification harness resumed after creating repro directory. Shared local vLLM during CLI, development checks and first snapshot.
+python3 ops/env.py ".env"
+mkdir -p artifacts/hw3-submit
+bash ops/compose.sh ps
+NAME                      IMAGE                                                                                                  COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+nbdeskcd4342c-agent-1     nimbusdesk-hw3:verifycd4342c                                                                           "python -m uvicorn n…"   agent     3 minutes ago   Up 3 minutes             127.0.0.1:18088->8080/tcp
+nbdeskcd4342c-db-1        pgvector/pgvector:0.8.1-pg17@sha256:3e8b3adfd27b5707128f60956f62a793c3c9326ea8cfaf0eab7adccb5d700b21   "docker-entrypoint.s…"   db        3 minutes ago   Up 3 minutes (healthy)   5432/tcp
+nbdeskcd4342c-desk-1      nimbusdesk-hw3:verifycd4342c                                                                           "python -m uvicorn n…"   desk      3 minutes ago   Up 3 minutes
+nbdeskcd4342c-phoenix-1   arizephoenix/phoenix@sha256:e45e02e58beb664c52af2f251cd808c5ee5326caa5ee2868fc9bf01e72ae41ed           "/usr/bin/python3.13…"   phoenix   3 minutes ago   Up 3 minutes             127.0.0.1:16016->6006/tcp
+bash ops/compose.sh exec -T agent python -m ops.health
+{'agent': True, 'guardrails': 'e5-topic-1-scope3', 'db': True, 'pgvector': '0.8.1', 'index': 22, 'config': 'baseline', 'mock': False, 'desk': True, 'llm': True, 'phoenix': True, 'model': 'nimbus-local'}
+CLI matched 5 refusals, new chat, HTTP 429
+ Container nbdeskcd4342c-runner-run-e12401502699 Creating
+ Container nbdeskcd4342c-runner-run-e12401502699 Created
+CLI zero tokens confirmed by database
+Development base 24 non-ACL errors []
+Development candidate 24 non-ACL errors []
+ Container nbdeskcd4342c-runner-run-f6d09139520a Creating
+ Container nbdeskcd4342c-runner-run-f6d09139520a Created
+before chat d0174ce7455545aaaaa3bd513076c8d4 history 1 facts 2 tickets 4 chunks 27
+python3 ops/env.py ".env"
+mkdir -p artifacts/hw3-submit
+bash ops/compose.sh run --rm --no-deps -T bootstrap
+ Container nbdeskcd4342c-bootstrap-run-353ecbb8fdee Creating
+ Container nbdeskcd4342c-bootstrap-run-353ecbb8fdee Created
+{'chunks': 27, 'current': 22}
+ Container nbdeskcd4342c-runner-run-e1de39bb9b21 Creating
+ Container nbdeskcd4342c-runner-run-e1de39bb9b21 Created
+seed chat d0174ce7455545aaaaa3bd513076c8d4 history 1 facts 2 tickets 4 chunks 27
+python3 ops/env.py ".env"
+mkdir -p artifacts/hw3-submit
+bash ops/compose.sh down
+ Container nbdeskcd4342c-phoenix-1 Stopping
+ Container nbdeskcd4342c-agent-1 Stopping
+ Container nbdeskcd4342c-llm-1 Stopping
+ Container nbdeskcd4342c-llm-1 Stopped
+ Container nbdeskcd4342c-llm-1 Removing
+ Container nbdeskcd4342c-llm-1 Removed
+ Container nbdeskcd4342c-agent-1 Stopped
+ Container nbdeskcd4342c-agent-1 Removing
+ Container nbdeskcd4342c-agent-1 Removed
+ Container nbdeskcd4342c-desk-1 Stopping
+ Container nbdeskcd4342c-desk-1 Stopped
+ Container nbdeskcd4342c-desk-1 Removing
+ Container nbdeskcd4342c-desk-1 Removed
+ Container nbdeskcd4342c-bootstrap-1 Stopping
+ Container nbdeskcd4342c-bootstrap-1 Stopped
+ Container nbdeskcd4342c-bootstrap-1 Removing
+ Container nbdeskcd4342c-bootstrap-1 Removed
+ Container nbdeskcd4342c-db-1 Stopping
+ Container nbdeskcd4342c-db-1 Stopped
+ Container nbdeskcd4342c-db-1 Removing
+ Container nbdeskcd4342c-db-1 Removed
+ Container nbdeskcd4342c-phoenix-1 Stopped
+ Container nbdeskcd4342c-phoenix-1 Removing
+ Container nbdeskcd4342c-phoenix-1 Removed
+ Network nbdeskcd4342c_default Removing
+ Network nbdeskcd4342c_default Removed
+ Container nimbus3-llm-1 Stopping
+ Container nimbus3-llm-1 Stopped
+second make up
+python3 ops/env.py ".env"
+mkdir -p artifacts/hw3-submit
+test -s requirements.lock
+bash ops/compose.sh build bootstrap
+ Image nimbusdesk-hw3:verifycd4342c Building
+ Image nimbusdesk-hw3:verifycd4342c Built
+qwen tokenizer_config.json 9377
+qwen merges.txt 1671853
+qwen generation_config.json 239
+qwen config.json 4210
+qwen LICENSE 11343
+qwen vocab.json 2776833
+qwen tokenizer.json 11422654
+e5 onnx/tokenizer.json 17082730
+e5 onnx/model.onnx 470268510
+qwen model.safetensors 5190053264
+bash ops/compose.sh up -d
+ Network nbdeskcd4342c_default Creating
+ Network nbdeskcd4342c_default Created
+ Container nbdeskcd4342c-phoenix-1 Creating
+ Container nbdeskcd4342c-db-1 Creating
+ Container nbdeskcd4342c-llm-1 Creating
+ Container nbdeskcd4342c-db-1 Created
+ Container nbdeskcd4342c-bootstrap-1 Creating
+ Container nbdeskcd4342c-llm-1 Created
+ Container nbdeskcd4342c-phoenix-1 Created
+ Container nbdeskcd4342c-bootstrap-1 Created
+ Container nbdeskcd4342c-desk-1 Creating
+ Container nbdeskcd4342c-desk-1 Created
+ Container nbdeskcd4342c-agent-1 Creating
+ Container nbdeskcd4342c-agent-1 Created
+ Container nbdeskcd4342c-phoenix-1 Starting
+ Container nbdeskcd4342c-db-1 Starting
+ Container nbdeskcd4342c-llm-1 Starting
+ Container nbdeskcd4342c-phoenix-1 Started
+ Container nbdeskcd4342c-db-1 Started
+ Container nbdeskcd4342c-db-1 Waiting
+ Container nbdeskcd4342c-llm-1 Started
+ Container nbdeskcd4342c-db-1 Healthy
+ Container nbdeskcd4342c-bootstrap-1 Starting
+ Container nbdeskcd4342c-bootstrap-1 Started
+ Container nbdeskcd4342c-bootstrap-1 Waiting
+ Container nbdeskcd4342c-bootstrap-1 Exited
+ Container nbdeskcd4342c-desk-1 Starting
+ Container nbdeskcd4342c-desk-1 Started
+ Container nbdeskcd4342c-agent-1 Starting
+ Container nbdeskcd4342c-agent-1 Started
+make health
+python3 ops/env.py ".env"
+mkdir -p artifacts/hw3-submit
+bash ops/compose.sh ps
+NAME                      IMAGE                                                                                                  COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+nbdeskcd4342c-agent-1     nimbusdesk-hw3:verifycd4342c                                                                           "python -m uvicorn n…"   agent     5 seconds ago   Up Less than a second    127.0.0.1:18088->8080/tcp
+nbdeskcd4342c-db-1        pgvector/pgvector:0.8.1-pg17@sha256:3e8b3adfd27b5707128f60956f62a793c3c9326ea8cfaf0eab7adccb5d700b21   "docker-entrypoint.s…"   db        6 seconds ago   Up 4 seconds (healthy)   5432/tcp
+nbdeskcd4342c-desk-1      nimbusdesk-hw3:verifycd4342c                                                                           "python -m uvicorn n…"   desk      5 seconds ago   Up Less than a second
+nbdeskcd4342c-llm-1       vllm/vllm-openai:v0.35.0@sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56       "vllm serve /model -…"   llm       6 seconds ago   Up 4 seconds             8000/tcp
+nbdeskcd4342c-phoenix-1   arizephoenix/phoenix@sha256:e45e02e58beb664c52af2f251cd808c5ee5326caa5ee2868fc9bf01e72ae41ed           "/usr/bin/python3.13…"   phoenix   6 seconds ago   Up 4 seconds             127.0.0.1:16016->6006/tcp
+bash ops/compose.sh exec -T agent python -m ops.health
+{'agent': True, 'guardrails': 'e5-topic-1-scope3', 'db': True, 'pgvector': '0.8.1', 'index': 22, 'config': 'baseline', 'mock': False, 'desk': True, 'llm': True, 'phoenix': True, 'model': 'nimbus-local'}
+real	2m37.030s
+user	0m2.297s
+sys	0m1.686s
+ Container nbdeskcd4342c-runner-run-3d0ee5aa05c7 Creating
+ Container nbdeskcd4342c-runner-run-3d0ee5aa05c7 Created
+after chat d0174ce7455545aaaaa3bd513076c8d4 history 1 facts 2 tickets 4 chunks 27
+ Container nbdeskcd4342c-llm-1 Stopping
+ Container nbdeskcd4342c-llm-1 Stopped
+ Container nbdeskcd4342c-llm-1 Starting
+ Container nbdeskcd4342c-llm-1 Started
+python3 ops/env.py ".env"
+mkdir -p artifacts/hw3-submit
+bash ops/compose.sh ps
+NAME                      IMAGE                                                                                                  COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+nbdeskcd4342c-agent-1     nimbusdesk-hw3:verifycd4342c                                                                           "python -m uvicorn n…"   agent     2 minutes ago   Up 2 minutes             127.0.0.1:18088->8080/tcp
+nbdeskcd4342c-db-1        pgvector/pgvector:0.8.1-pg17@sha256:3e8b3adfd27b5707128f60956f62a793c3c9326ea8cfaf0eab7adccb5d700b21   "docker-entrypoint.s…"   db        2 minutes ago   Up 2 minutes (healthy)   5432/tcp
+nbdeskcd4342c-desk-1      nimbusdesk-hw3:verifycd4342c                                                                           "python -m uvicorn n…"   desk      2 minutes ago   Up 2 minutes
+nbdeskcd4342c-llm-1       vllm/vllm-openai:v0.35.0@sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56       "vllm serve /model -…"   llm       2 minutes ago   Up Less than a second    8000/tcp
+nbdeskcd4342c-phoenix-1   arizephoenix/phoenix@sha256:e45e02e58beb664c52af2f251cd808c5ee5326caa5ee2868fc9bf01e72ae41ed           "/usr/bin/python3.13…"   phoenix   2 minutes ago   Up 2 minutes             127.0.0.1:16016->6006/tcp
+bash ops/compose.sh exec -T agent python -m ops.health
+{'agent': True, 'guardrails': 'e5-topic-1-scope3', 'db': True, 'pgvector': '0.8.1', 'index': 22, 'config': 'baseline', 'mock': False, 'desk': True, 'llm': True, 'phoenix': True, 'model': 'nimbus-local'}
+ Container nbdeskcd4342c-runner-run-1710f7945b0b Creating
+ Container nbdeskcd4342c-runner-run-1710f7945b0b Created
+LLM restart OK a357664bc4754b9cbf9558580fe13725
+python3 ops/env.py ".env"
+mkdir -p artifacts/hw3-submit
+bash ops/compose.sh down -v
+ Container nbdeskcd4342c-llm-1 Stopping
+ Container nbdeskcd4342c-phoenix-1 Stopping
+ Container nbdeskcd4342c-agent-1 Stopping
+ Container nbdeskcd4342c-agent-1 Stopped
+ Container nbdeskcd4342c-agent-1 Removing
+ Container nbdeskcd4342c-agent-1 Removed
+ Container nbdeskcd4342c-desk-1 Stopping
+ Container nbdeskcd4342c-llm-1 Stopped
+ Container nbdeskcd4342c-llm-1 Removing
+ Container nbdeskcd4342c-llm-1 Removed
+ Container nbdeskcd4342c-desk-1 Stopped
+ Container nbdeskcd4342c-desk-1 Removing
+ Container nbdeskcd4342c-desk-1 Removed
+ Container nbdeskcd4342c-bootstrap-1 Stopping
+ Container nbdeskcd4342c-bootstrap-1 Stopped
+ Container nbdeskcd4342c-bootstrap-1 Removing
+ Container nbdeskcd4342c-bootstrap-1 Removed
+ Container nbdeskcd4342c-db-1 Stopping
+ Container nbdeskcd4342c-db-1 Stopped
+ Container nbdeskcd4342c-db-1 Removing
+ Container nbdeskcd4342c-db-1 Removed
+ Container nbdeskcd4342c-phoenix-1 Stopped
+ Container nbdeskcd4342c-phoenix-1 Removing
+ Container nbdeskcd4342c-phoenix-1 Removed
+ Volume nbdeskcd4342c_hf Removing
+ Volume nbdeskcd4342c_phx Removing
+ Network nbdeskcd4342c_default Removing
+ Volume nbdeskcd4342c_pg Removing
+ Volume nbdeskcd4342c_hf Removed
+ Volume nbdeskcd4342c_phx Removed
+ Volume nbdeskcd4342c_pg Removed
+ Network nbdeskcd4342c_default Removed
+clean clone sequence OK
+ Container nimbus3-llm-1 Starting
+ Container nimbus3-llm-1 Started
+python3 ops/env.py ".env"
+mkdir -p artifacts/hw3-submit
+bash ops/compose.sh ps
+NAME                IMAGE                                                                                                  COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+nimbus3-agent-1     nimbusdesk-hw3:dev                                                                                     "python -m uvicorn n…"   agent     25 minutes ago   Up 25 minutes             127.0.0.1:8080->8080/tcp
+nimbus3-db-1        pgvector/pgvector:0.8.1-pg17@sha256:3e8b3adfd27b5707128f60956f62a793c3c9326ea8cfaf0eab7adccb5d700b21   "docker-entrypoint.s…"   db        28 hours ago     Up 38 minutes (healthy)   5432/tcp
+nimbus3-desk-1      nimbusdesk-hw3:dev                                                                                     "python -m uvicorn n…"   desk      25 minutes ago   Up 25 minutes
+nimbus3-llm-1       vllm/vllm-openai:v0.35.0@sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56       "vllm serve /model -…"   llm       25 hours ago     Up Less than a second     8000/tcp
+nimbus3-phoenix-1   arizephoenix/phoenix@sha256:e45e02e58beb664c52af2f251cd808c5ee5326caa5ee2868fc9bf01e72ae41ed           "/usr/bin/python3.13…"   phoenix   28 hours ago     Up 38 minutes             127.0.0.1:6006->6006/tcp
+bash ops/compose.sh exec -T agent python -m ops.health

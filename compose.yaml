@@ -1,0 +1,99 @@
+x-build: &build
+  image: nimbusdesk-hw3:${BUILD_TAG:-dev}
+  build:
+    context: .
+    args:
+      INDEX_URL: ${INDEX_URL:-https://pypi.org/simple}
+x-auth: &auth
+  TOKEN_ALICE: ${TOKEN_ALICE}
+  TOKEN_ANTON: ${TOKEN_ANTON}
+  TOKEN_BORIS: ${TOKEN_BORIS}
+  TOKEN_OLGA: ${TOKEN_OLGA}
+  INTERNAL_KEY: ${INTERNAL_KEY}
+x-gateway: &gateway
+  <<: *auth
+  PG_AGENT: ${PG_AGENT}
+  CONFIG: ${CONFIG:-baseline}
+  MOCK: ${MOCK:-0}
+  LLM_BASE_URL: ${LLM_BASE_URL:-http://llm:8000/v1}
+  LLM_MODEL: ${LLM_MODEL:-nimbus-local}
+  PHOENIX: ${PHOENIX:-http://phoenix:6006}
+x-volumes: &inputs
+  - ./data/knowledge.jsonl:/app/data/knowledge.jsonl:ro
+  - ./data/service_state.json:/app/data/service_state.json:ro
+  - ${WEIGHTS:-./.local/models}/e5:/models/e5:ro
+services:
+  db:
+    image: pgvector/pgvector:0.8.1-pg17@sha256:3e8b3adfd27b5707128f60956f62a793c3c9326ea8cfaf0eab7adccb5d700b21
+    environment:
+      POSTGRES_DB: nimbus
+      POSTGRES_PASSWORD: ${PG_ADMIN}
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U postgres -d nimbus"]
+      interval: 2s
+      timeout: 4s
+      retries: 45
+  bootstrap:
+    <<: *build
+    command: python -m ops.setup
+    environment:
+      PG_ADMIN: ${PG_ADMIN}
+      PG_AGENT: ${PG_AGENT}
+      PG_DESK: ${PG_DESK}
+      MOCK: ${MOCK:-0}
+    volumes: *inputs
+    depends_on:
+      db: {condition: service_healthy}
+  desk:
+    image: nimbusdesk-hw3:${BUILD_TAG:-dev}
+    command: python -m uvicorn nimbus.service:api --host 0.0.0.0 --port 8081 --no-access-log
+    environment:
+      <<: *auth
+      PG_DESK: ${PG_DESK}
+    depends_on:
+      bootstrap: {condition: service_completed_successfully}
+  agent:
+    image: nimbusdesk-hw3:${BUILD_TAG:-dev}
+    environment: *gateway
+    volumes:
+      - ${WEIGHTS:-./.local/models}/e5:/models/e5:ro
+      - ${WEIGHTS:-./.local/models}/qwen/tokenizer.json:/models/qwen/tokenizer.json:ro
+      - ${WEIGHTS:-./.local/models}/qwen/tokenizer_config.json:/models/qwen/tokenizer_config.json:ro
+    ports: ['127.0.0.1:${APP_PORT:-8080}:8080']
+    depends_on: [desk]
+  phoenix:
+    profiles: [local-gpu]
+    image: arizephoenix/phoenix@sha256:e45e02e58beb664c52af2f251cd808c5ee5326caa5ee2868fc9bf01e72ae41ed
+    environment:
+      PHOENIX_WORKING_DIR: /data
+      PHOENIX_ENABLE_AUTH: 'false'
+      PHOENIX_ALLOW_EXTERNAL_RESOURCES: 'false'
+      PHOENIX_TELEMETRY_ENABLED: 'false'
+    volumes: [phx:/data]
+    ports: ['127.0.0.1:${TRACE_PORT:-6006}:6006']
+  simulator:
+    profiles: [contracts]
+    image: nimbusdesk-hw3:${BUILD_TAG:-dev}
+    command: python -m uvicorn nimbus.simulator:api --host 0.0.0.0 --port 8000 --no-access-log
+  runner:
+    profiles: [tools]
+    image: nimbusdesk-hw3:${BUILD_TAG:-dev}
+    environment:
+      <<: *gateway
+      PG_DESK: ${PG_DESK}
+      RUN_ID: ${RUN_ID:-local}
+      GIT_REV: ${GIT_REV:-unknown}
+      CONCURRENCY: ${CONCURRENCY:-4}
+    volumes:
+      - ./data:/app/data:ro
+      - ./bench:/app/bench:ro
+      - ./tests:/app/tests:ro
+      - ./artifacts:/app/artifacts
+      - ./reports:/app/reports:ro
+      - ${WEIGHTS:-./.local/models}:/models:ro
+      - ./compose.yaml:/app/compose.yaml:ro
+      - ./gpu.yaml:/app/gpu.yaml:ro
+volumes:
+  pg:
+  phx:

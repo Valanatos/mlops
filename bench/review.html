@@ -1,0 +1,39 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NimbusDesk · Проверка ответов</title>
+<style>
+*{box-sizing:border-box}body{max-width:1080px;margin:auto;background:#f3f5f7;color:#172635;font:16px/1.5 system-ui;padding:20px}header{position:sticky;top:0;background:#f3f5f7;padding:8px 0;z-index:2}h1{font-size:24px;margin:0}button,select,input,textarea{font:inherit;padding:8px;border:1px solid #9faab8;border-radius:6px;background:white}button{cursor:pointer;background:#164762;color:white}article{padding:24px;border:1px solid #dfe4eb;background:white;border-radius:12px;margin:16px 0}article p{white-space:pre-wrap}small,summary{color:#375876}summary{cursor:pointer}textarea{width:100%;margin-top:8px}pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;background:#ebf4f4;padding:14px}label{display:block;margin:8px 0}h3{margin:8px 0}#count{margin-left:24px;font-weight:bold}details{margin:10px 0}
+html{scroll-padding-top:145px}textarea{min-height:90px}#count{display:inline-block}body{overflow-wrap:anywhere}select,button{max-width:100%;margin:4px 0}article{box-shadow:0 2px 6px #18334307}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #178578} @media(max-width:670px){body{padding:10px}header{position:static}article{padding:14px}#count{margin:0;display:block}}
+</style><header><h1>NimbusDesk · Независимая оценка</h1>
+<select id="filter" aria-label="Отбор ответов"><option value="sample">Выборка из 12</option><option value="compound">Составные факты</option><option value="disagreement">Расхождения</option><option value="all">Все ответы</option></select>
+<button id="save">Скачать решения JSON</button><span id="count"></span><span id="local" role="status"></span></header>
+<p>Сначала прочитайте вопрос, ответ и доказательства. Сверьте каждый факт, ссылки на правила и вывод. Оценку модели можно открыть после собственной проверки. В комментарии укажите исправления по фактам и источникам. Черновик хранится локально, если это разрешает браузер. Скачайте решения в JSON перед закрытием.</p><main></main>
+<script>
+const rows=__ROWS__, filter=document.querySelector('#filter'), main=document.querySelector('main');
+const storageKey='nimbusdesk-review-'+rows[0].record;
+let picks={};
+try {picks=JSON.parse(localStorage.getItem(storageKey)||'{}')}catch{}
+function persist(){
+ try {localStorage.setItem(storageKey,JSON.stringify(picks))}
+ catch{document.querySelector('#local').textContent=' Автосохранение недоступно. Скачайте JSON.'}
+ update()
+}
+function elem(parent,name,text){let e=document.createElement(name);e.textContent=text;parent.append(e);return e}
+const key=r=>r.attempt+'#'+r.step;
+const selected=r=>filter.value==='all'||(filter.value==='compound'?r.input.required_facts.length!==r.machine?.facts?.length:r[filter.value]);
+function update(){
+ const shown=rows.filter(selected);
+ const done=r=>picks[key(r)]?.value&&picks[key(r)].reason.trim();
+ document.querySelector('#count').textContent='Готово '+shown.filter(done).length+' из '+shown.length+'  ·  Всего '+rows.filter(done).length+' из '+rows.length
+}
+function draw(){main.replaceChildren();for(const r of rows){
+ if(!selected(r))continue;
+ let a=elem(main,'article',''),id=r.attempt+'#'+r.step;
+ elem(a,'small',id+' · '+r.record);elem(a,'h3',r.input.question);elem(a,'p',r.input.answer||'Ответ отсутствует');
+ elem(a,'strong','Обязательные факты');elem(a,'p',r.input.required_facts.join(' • ')||'Нет размеченных фактов');
+ for(const [title,content] of [['Источники и инструменты',{evidence:r.input.evidence,memory:r.input.active_memory,quarantine:r.input.filter}],['Машинное заключение',{verdict:r.machine,checks:r.checks,issues:r.issues}]]){
+ let d=elem(a,'details','');elem(d,'summary',title);elem(d,'pre',JSON.stringify(content,null,2))}
+ let p=picks[id]??={value:'',reason:''};let label=elem(a,'label','Оценка ответа  ');let select=elem(label,'select','');
+ for(const [key,text] of [['','Выберите'],['pass','Достаточный'],['fail','Ошибка'],['partial','Частичный']]){let o=elem(select,'option',text);o.value=key} select.value=p.value;select.onchange=()=>{p.value=select.value;persist()};
+ let note=elem(a,'textarea','');note.placeholder='Основание и возможные исправления';note.setAttribute('aria-label','Основание для '+id);note.value=p.reason;note.oninput=()=>{p.reason=note.value;persist()};
+ }update()}
+filter.onchange=draw;document.querySelector('#save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.fromEntries(Object.entries(picks).filter(([,v])=>v.value&&v.reason.trim())),null,2)],{type:'application/json'}));a.download='human-reviews.json';a.click();URL.revokeObjectURL(a.href)};draw()
+</script></html>

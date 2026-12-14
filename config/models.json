@@ -1,0 +1,54 @@
+{
+  "e5": {
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "repository": "intfloat/multilingual-e5-small",
+    "files": {
+      "onnx/model.onnx": {
+        "size": 470268510,
+        "sha256": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665"
+      },
+      "onnx/tokenizer.json": {
+        "size": 17082730,
+        "sha256": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"
+      }
+    }
+  },
+  "qwen": {
+    "revision": "8591804019c8b22094c3b5b4454e0edc05dffc98",
+    "repository": "Qwen/Qwen3-4B-Instruct-2507-FP8",
+    "files": {
+      "tokenizer.json": {
+        "size": 11422654,
+        "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+      },
+      "merges.txt": {
+        "size": 1671853,
+        "sha256": null
+      },
+      "tokenizer_config.json": {
+        "size": 9377,
+        "sha256": null
+      },
+      "config.json": {
+        "size": 4210,
+        "sha256": null
+      },
+      "generation_config.json": {
+        "size": 239,
+        "sha256": null
+      },
+      "model.safetensors": {
+        "size": 5190053264,
+        "sha256": "b6154d74332140fd6dfbfbe70bbb3650dd6955861132bd59dda6789e6322b485"
+      },
+      "LICENSE": {
+        "size": 11343,
+        "sha256": null
+      },
+      "vocab.json": {
+        "size": 2776833,
+        "sha256": null
+      }
+    }
+  }
+}

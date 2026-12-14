@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="424" viewBox="0 0 1024 424" role="img" aria-labelledby="title description">
+  <title id="title">Архитектура локального стенда NimbusDesk</title>
+  <desc id="description">CLI посылает агенту HTTP-запрос и получает события SSE. Агент обращается к Qwen через vLLM, к API поддержки и к своей схеме PostgreSQL. API поддержки работает с отдельной схемой. Трассы агент отправляет в Phoenix.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 8 4 0 8Z" fill="#536b87"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", "DejaVu Sans", sans-serif; fill: #142d4a }
+      .box { fill: #ffffff; stroke: #bdcddd; stroke-width: 1.5 }
+      .head { font-size: 21px; font-weight: bold }
+      .body { font-size: 16px; fill: #38536e }
+      .address { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 16px; fill: #315574 }
+      .link { fill: none; stroke: #536b87; stroke-width: 2; marker-end: url(#arrow) }
+      .protocol { font-size: 15px; font-weight: bold; text-anchor: middle; fill: #465e79 }
+      .icon { stroke: #087c75; stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round }
+    </style>
+  </defs>
+  <rect width="1024" height="424" rx="18" fill="#f3f7fb"/>
+  <g>
+    <rect class="box" x="20" y="46" width="196" height="132" rx="14"/>
+    <g class="icon" transform="translate(40 66)">
+      <rect width="32" height="25" rx="4"/><path d="m7 7 6 6-6 6m10 0h8"/>
+    </g>
+    <text class="head" x="40" y="123">Клиент CLI</text>
+    <text class="address" x="40" y="151">make chat</text>
+    <rect class="box" x="20" y="246" width="196" height="132" rx="14"/>
+    <g class="icon" transform="translate(40 265)">
+      <path d="M0 13h7l5-12 8 25 5-13h8"/>
+    </g>
+    <text class="head" x="40" y="318">Phoenix</text>
+    <text class="body" x="40" y="341">Трассы запросов</text>
+    <text class="address" x="40" y="363">127.0.0.1:6006</text>
+  </g>
+  <g>
+    <rect x="310" y="20" width="346" height="384" rx="16" stroke="#4779b5" stroke-width="2" fill="#e1edfc"/>
+    <text class="head" x="334" y="56">Агент · FastAPI</text>
+    <text class="address" x="334" y="82">127.0.0.1:8080</text>
+    <g fill="#ffffff">
+      <rect x="326" y="103" width="314" height="84" rx="10"/>
+      <rect x="326" y="202" width="314" height="84" rx="10"/>
+      <rect x="326" y="301" width="314" height="84" rx="10"/>
+    </g>
+    <text class="head" x="344" y="137">E5 · CPU</text>
+    <text class="body" x="344" y="163">Фильтр тем и эмбеддинги</text>
+    <text class="head" x="344" y="236">Очередь генерации</text>
+    <text class="body" x="344" y="262">2 слота и 6 мест ожидания</text>
+    <text class="head" x="344" y="335">RAG и инструменты</text>
+    <text class="body" x="344" y="361">Поиск, память и права доступа</text>
+  </g>
+  <g>
+    <rect class="box" x="750" y="20" width="254" height="108" rx="14"/>
+    <text class="head" x="770" y="54">vLLM · GPU</text>
+    <text class="body" x="770" y="81">Qwen3-4B · FP8</text>
+    <text class="address" x="770" y="107">llm:8000</text>
+    <rect class="box" x="750" y="150" width="254" height="108" rx="14"/>
+    <text class="head" x="770" y="184">API поддержки</text>
+    <text class="body" x="770" y="211">Тариф, статус, заявки</text>
+    <text class="address" x="770" y="237">desk:8081</text>
+    <rect class="box" x="750" y="296" width="254" height="108" rx="14"/>
+    <text class="head" x="770" y="330">PostgreSQL</text>
+    <text class="body" x="770" y="357">Схемы agent и desk</text>
+    <text class="address" x="770" y="383">pgvector · db:5432</text>
+  </g>
+  <g class="link">
+    <path d="M216 89H306"/><path d="M310 144H220"/>
+    <path d="M310 318H220" stroke-dasharray="6 4"/>
+    <path d="M656 80H746"/><path d="M656 210H746"/><path d="M656 356H746"/>
+    <path d="M877 258V292"/>
+  </g>
+  <g class="protocol">
+    <text class="protocol" x="263" y="78">HTTP</text>
+    <text class="protocol" x="263" y="133">SSE</text>
+    <text class="protocol" x="263" y="307">OTLP</text>
+    <text class="protocol" x="703" y="69">HTTP</text>
+    <text class="protocol" x="703" y="199">HTTP</text>
+    <text class="protocol" x="703" y="345">SQL</text>
+    <text class="protocol" x="911" y="282">SQL</text>
+  </g>
+</svg>

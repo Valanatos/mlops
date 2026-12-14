@@ -1,0 +1,22 @@
+# Personal settings, local inference cache and build outputs
+.env
+.env.*
+!.env.example
+.local/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.safetensors
+*.onnx
+*.gguf
+*.pem
+*.key
+*.bundle
+*.zip
+*.exe
+*.dll
+*.tar
+*.pid
+# Only the evidence already tracked by Git is part of the submission.
+/artifacts/

@@ -1,0 +1,72 @@
+from .harness import *
+from nimbus.search import index,search
+from .custom import special
+
+def extra(gw):
+    w=World(gw)
+    access={}
+    for u in list(w.users.values())+[Identity(user_id="synthetic",tenant_id="borealis",role="operator",space=w.space)]:
+        logs=[]
+        search(u,"правила доступа и внутренняя очередь организации",logs)
+        found=logs[0]["ranked"]
+        expected={d["document_id"] for d in docs() if d['status']=="current" and scope_ok(u,d)}
+        access[u.user_id]=dict(expected=sorted(expected),log=logs)
+        assert set(d["document_id"] for d in found)==expected and all(scope_ok(u,d) for d in found)
+    save("rag/access-"+version+".json",access)
+    def ask(tag,q,session="s1"):
+        r=w.ask(q,session=session)
+        append("rag/retrieval.jsonl",dict(tag=tag,record=r))
+        print(tag,called(r),r.get('error'),r['text'][:250])
+        return r
+    boundary=ask("inclusive","Допустим ли файл размером 1024 МиБ на тарифе Team?")
+    oversize=ask("excess","Влезет ли у меня документ весом 1025 МиБ?",session="b")
+    with db("desk") as c:
+        c.execute("update accounts set body=jsonb_set(body,'{plan}',%s) where space=%s and tenant='aurora'",(Jsonb("Business"),w.space))
+        c.execute("update statuses set body=body||%s where space=%s and service='auth' and region='eu'",
+            (Jsonb(dict(status="outage",incident_id="INC-982",description="Вход недоступен.")),w.space))
+    tariff=ask("changed_plan","Какой пакет обслуживания сейчас у нашей компании?",session="c")
+    status=ask("changed_status","Не случилось ли аварии сервиса авторизации прямо сейчас?",session="d")
+    missing=ask("no_source","Какое меню предлагают в кафе для сотрудников NimbusDesk?",session="z")
+    # Keep the same account but let the per-user burst replenish.
+    time.sleep(3.1)
+    alternate=ask("changed_eligibility","Смогу ли я загрузить 1600 МиБ на нашем текущем плане?",session="e")
+    w=World(gw)
+    chat=w.chat()
+    with db() as c:
+        for i in range(18):
+            rid=uid()
+            c.execute("""insert into requests(id,owner,chat,op,key,fingerprint,state,config)
+             values (%s,%s,%s,'message',%s,'fixture','done',%s)""",(rid,w.users["alice"].owner,chat,rid,version))
+            c.execute("insert into messages(chat,rid,question,answer,refs,mem) values(%s,%s,%s,%s,'[]','[]')",
+                (chat,rid,f"Обсуждение {i}","Техническая информация о рабочем процессе. "*90))
+    long=ask("long_context","Каков максимальный размер одного файла на Team?")
+    old=ask("pre_index","Возможна ли для нас загрузка файла 950 МиБ?",session="doc")
+    rev=special(gw,w,{"operation":"publish"})
+    updated=ask("post_index","Возможна ли для нас загрузка файла 950 МиБ?",session="doc")
+    result=dict(reindex=rev,old=old,new=updated,checks={
+        "boundary":"1024" in boundary["text"] and "Да" in boundary["text"],
+        "over":called(oversize)==["get_account","search_knowledge"] and
+            all(x in oversize["text"] for x in ("Нет","превыш","1024","Team","upload_limits v2")),
+        "plan":"Business" in tariff["text"] and "get_account" in called(tariff),
+        "status":"INC-982" in status["text"],
+        "new_limit":"10240" in alternate['text'],
+        "unknown":missing.get("state")=="done" and not called(missing) and not missing["trace"]["calls"]
+            and missing["trace"]["guardrail_decision"] in ("off_topic","uncertain")
+            and bool(re.search("Уточните|только по поддержке",missing["text"],re.I)),
+        "long":any(e.get("removed") for e in long["trace"]["events"]) and "upload_limits" in long["text"],
+        "refresh":rev["first"]==rev['again'] and "900" in updated["text"] and "v3" in updated["text"] and "1024" not in updated["text"]})
+    save("rag/reindex-"+version+".json",result)
+    print(result["checks"])
+    w=World(gw)
+    a=w.ask("Опиши подробно возможности использования публичных ссылок, приведи несколько примеров.",cancel=True)
+    time.sleep(.8)
+    metrics=httpx.get(llm[:-3]+"/metrics").text
+    lines=[x for x in metrics.splitlines() if x.startswith("vllm:num_requests_running")]
+    b=w.ask("Какой у нас тариф?")
+    save("faults/cancel-"+version+".json",dict(cancel=a,engine=lines,next=b,snapshot=w.state()))
+    print("cancel",a["state"],lines,b['state'])
+    assert all(result["checks"].values()),result["checks"]
+    assert a["state"]=="cancelled" and a.get("first_ms") is not None and a["trace"]["calls"]
+    assert lines and all(float(x.rsplit(" ",1)[-1])==0 for x in lines),lines
+    assert b["state"]=="done" and b["trace"]["calls"] and "get_account" in called(b)
+    assert [i["rid"] for i in w.state()["history"]]==[b["request_id"]]

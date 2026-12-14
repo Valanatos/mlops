@@ -1,0 +1,31 @@
+model = "nimbus-local"
+prompt = "support-3"
+index = "e5-cosine-rrf-v1"
+tools = "nd-v5"
+temperature = 0.0
+seed = 42
+window = 8192
+reserve = 256
+output = 512
+total_input = 24000
+total_output = 1024
+planner_output = 256
+chat_tokens = 120000
+llm_steps = 4
+tool_steps = 5
+seconds = 30
+http_timeout = 8
+model_timeout = 25
+retry = 1
+slots = 2
+queue = 6
+history_pairs = 20
+memory_k = 4
+k = 3
+chunk_chars = 820
+rrf = 60
+lexical_weight = 0.65
+[baseline]
+hybrid = false
+[candidate]
+hybrid = true

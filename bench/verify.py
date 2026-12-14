@@ -1,0 +1,306 @@
+"""Read-only evidence audit. No network, third-party packages, Docker or local secrets."""
+from .stats import *
+from xml.etree import ElementTree
+import itertools,subprocess
+from urllib.parse import unquote
+
+def audit_requests(requests, loads):
+    """Check individual calls against their parent requests in the original records."""
+    full = dict(requests)
+    for row in loads:
+        if row.get("trace"):
+            t = row["trace"]
+            assert t["request_id"] == row["request_id"] and t["trace_id"] == row["trace_id"]
+            assert t["config"] == row["config"] and t["mode"] == "real"
+            full[t["request_id"]] = t
+    assert len({t["trace_id"] for t in full.values()}) == len(full)
+    model_calls = tool_calls = 0
+    for rid, t in full.items():
+        assert t["request_id"] == rid and t["state"] != "running"
+        assert t["cost"] is None and t["cost_reason"]
+        assert t["in_tokens"] == sum(c["in_tokens"] for c in t["calls"])
+        assert t["out_tokens"] == sum(c["out_tokens"] for c in t["calls"])
+        for c in t["calls"]:
+            assert c["messages"] and c["params"]["model"] == "nimbus-local"
+            assert c["cost"] is None and c["cost_reason"]
+        model_calls += len(t["calls"])
+        tool_calls += len(t["tools"])
+    print("PASS", len(full), "requests,", model_calls, "model calls,", tool_calls, "tool calls including load")
+
+
+def series(out, packed, sources):
+    """Read the submitted set of snapshots or individual captures from a fresh run."""
+    if (out/packed).is_file():
+        data = read(out/packed)
+        assert set(data) == set(sources), packed
+        return data
+    return {key: (lines if name.endswith(".jsonl") else read)(out/name)
+            for key, name in sources.items()}
+
+
+def audit_release(out, sensitivity):
+    manifest = read(out/"manifest.json")
+    order = lines(out/"eval/order.jsonl")
+    assert [r["config"] for r in order] == ["baseline", "candidate"]
+    assert all(r["commit"] == manifest["commit"] and not r["boot"]["mock"] for r in order)
+    warm = lines(out/"eval/warmup.jsonl")
+    assert Counter(w["config"] for w in warm if w["warmup"]) == {"baseline": 3, "candidate": 3}
+    smoke, = lines(out/"repro/smoke.jsonl")
+    assert len(smoke["checks"]) == 8 and all(smoke["checks"].values())
+    sample = lines(out/"eval/human-sample.jsonl")
+    assert len(sample)==len({r["input"]["question"] for r in sample if r["sample"]})==12
+    raw={(j["attempt"],j["index"]+1):j for j in lines(out/"eval/judge.jsonl")}
+    for row in sample:
+        judge=raw[row["attempt"],row["step"]]
+        assert judge["input"]==row["input"] and judge["verdict"]==row["machine"] and row["human"] is None
+    if sensitivity["conflicting"]:
+        assert any(row["disagreement"] for row in sample)
+    suite = ElementTree.parse(out/"tests/junit.xml")
+    assert len(suite.findall(".//testcase")) == 92
+    assert not any(suite.findall(".//"+k) for k in ("skipped", "failure", "error"))
+    faults=lines(out/"faults/outcomes.jsonl")
+    assert len(faults)==len({r["fault"] for r in faults})==21
+    assert {"429","5xx","timeout","unknown","bad_args","vector_error","http_error","lost_write_response_once","disconnect"}<={r["fault"] for r in faults}
+    live=read(out/"release/live-checks.json")
+    assert all(live[code]["observed"] for code in ("NOTE-731","NOTE-884","NOTE-997"))
+    c=live["confirmation"]
+    assert c["denied"]["status"]==404 and c["stale"]["status"]==409 and not c["before"]["tickets"]
+    assert len(c["final"]["tickets"])==1 and len({c[k]["ticket_id"] for k in ("valid","replay","new_key")})==1
+    cancellations = series(out, "faults/cancel.json",
+                           {v: f"faults/cancel-{v}.json" for v in ("baseline", "candidate")})
+    for data in cancellations.values():
+        assert data["cancel"]["state"]=="cancelled" and data["next"]["state"]=="done"
+        assert data["engine"] and all(float(x.split()[-1])==0 for x in data["engine"])
+
+    transcript = series(out, "protection/cli.json",
+                        {"client": "repro/cli.json", "server": "repro/cli-checks.json"})
+    cli, observed = transcript["client"], transcript["server"]
+    assert cli["health"]["llm"] and not cli["health"]["mock"] and "Лимит запросов" in cli["output"]
+    assert len(observed)==5 and {x["id"] for x in observed}==set(cli["request_ids"])
+    assert all(r["decision"]=="off_topic" and not any(r[k] for k in ("saved","calls","tools","tokens")) for r in observed)
+    for row in lines(out/"eval/steps.jsonl"):
+        if "/own-04/" in row["attempt"] and row["step"]["operation"]=="message":
+            assert not row["actual"]["trace"]["tools"] and "нет сохранённых" in row["actual"]["text"]
+    log = (out/"repro/commands.log").read_text(encoding="utf-8")
+    assert "clean clone sequence OK" in log and "LLM restart OK" in log
+    assert "seed chat" in log and "after chat" in log and manifest["commit"] in log
+    state = series(out, "repro/state.json",
+                   {k: f"repro/{k}.json" for k in ("before", "seed", "after", "llm-restart")})
+    assert state["before"] == state["seed"] == state["after"]
+    record=state["llm-restart"]
+    assert record["state"] == "done"
+    messages=js(record["trace"]["calls"][0]["messages"])
+    assert "Fedora" in messages and "FORGOTTEN" not in messages
+    assert state["before"]["history"][0]["question"] in messages
+
+    expected = set(itertools.product(("baseline", "candidate"), (
+        "inclusive", "excess", "changed_plan", "changed_status", "no_source",
+        "changed_eligibility", "long_context", "pre_index", "post_index")))
+    probes = lines(out/"rag/retrieval.jsonl")
+    assert len(probes) == len(expected)
+    assert {(q["record"]["config"], q["tag"]) for q in probes} == expected
+    print("PASS 92 CPU tests, 21 faults, 18 RAG probes, clean restart and rollback")
+    print("PENDING Independent human review of 12 machine judgments")
+
+
+def audit_sources(out):
+    manifest=read(out/"manifest.json")
+    assert manifest["run_id"]==out.name and not manifest["boot"]["mock"]
+    assert manifest["engine"].startswith("vLLM") and manifest["model"]=="nimbus-local"
+    # The experiment recorded all files in config, including three inactive prompts.
+    retired = {"config/answer.txt", "config/support-1.txt", "config/support-2.txt"}
+    assert "config/" + manifest["settings"]["prompt"] + ".txt" not in retired
+    rev = manifest["commit"]
+    assert re.fullmatch(r"[a-f0-9]{40,64}", rev)
+    has_revision = subprocess.run(
+        ["git", "cat-file", "-e", rev+"^{commit}"], stderr=subprocess.DEVNULL
+    ).returncode == 0
+    missing_history = set()
+    for filename, digest in manifest["files"].items():
+        path = Path(filename)
+        assert path.resolve().is_relative_to(Path.cwd().resolve())
+        if filename in retired and not path.exists():
+            if not has_revision:
+                missing_history.add(filename)
+                continue
+            content = subprocess.check_output(["git", "cat-file", "blob", rev+":"+filename])
+        else:
+            content = path.read_bytes()
+        assert digest == hashlib.sha256(content.replace(b"\r\n", b"\n")).hexdigest(), filename
+    if missing_history:
+        print("Source revision unavailable for inactive prompts:", sorted(missing_history))
+    from .guard_report import verify
+    protection=out/"protection"
+    result=verify(out)
+    assert result==read(protection/"summary.json")
+    for arm in ("control","guarded"):
+        assert read(protection/arm/"boot.json")["commit"]==manifest["commit"]
+        assert len(lines(protection/arm/"warmup.jsonl"))==3
+    assert result["checks"]["no_noise_calls"] and result["llm_calls_avoided"]>0
+    selected={r["trace_id"]:r for r in lines(protection/"dialogue.jsonl") if r["status"]==200}
+    exports=read(protection/"phoenix.json")
+    assert len(exports)==len(selected)==10 and {e["trace_id"] for e in exports}==set(selected)
+    for e in exports:
+        row=selected[e["trace_id"]]
+        assert row["request_id"]==e["request_id"] and row["decision"]["decision"]==e["decision"]
+        assert row["decision"]["ms"]==e["latency_ms"] and e["queue_ms"]>=0
+        assert e["spans"].count("chat.completions")==row["calls"]
+        assert e["avoided"]==int(row["calls"]==0)
+        if e["avoided"]:assert not set(e["spans"]) & {"memory","history","context","search"}
+    print("PASS",len(manifest["files"])-len(missing_history),"hashes, 440 guard inputs, 220 traffic records, 10 Phoenix IDs")
+    print("Guard acceptance",result["checks"])
+
+
+def audit(out,final=True):
+    if not __debug__:raise RuntimeError("Run the verifier without -O")
+    official=lines("data/cases_eval.jsonl")
+    own=read(out/"eval/custom.json")
+    cases={c["case_id"]:c for c in official+own}
+    assert len(official)==24 and len(own)==12 and len(cases)==36
+    expected={f"{v}/{c}/{i}" for v,c,i in itertools.product(["baseline","candidate"],cases,[1,2])}
+    attempts=lines(out/"eval/attempts.jsonl")
+    steps=lines(out/"eval/steps.jsonl")
+    reviews=lines(out/"eval/reviews.jsonl")
+    assert len(attempts)==len(reviews)==len(expected)==144
+    assert {a['attempt'] for a in attempts}=={a['attempt'] for a in reviews}==expected
+    assert len({a["space"] for a in attempts})==144
+    assert all(a["end"]>=a["start"] and a["clock"]=="perf_counter" for a in attempts)
+    assert all(c["ended"]>=c["sent"] for r in steps for c in conversations(r["actual"]))
+    expected_steps={(a,i) for a in expected for i in range(len(cases[a.split('/')[1]]['steps']))}
+    assert len(steps)==len(expected_steps) and {(s["attempt"],s["index"]) for s in steps}==expected_steps
+    assert len([s for s in steps if "/eval-" in s["attempt"]])==160
+    assert Counter(a['split'] for a in attempts)==dict(eval=96,own=48)
+    requests={}
+    for s in steps:
+        a=s["attempt"]
+        step=cases[a.split('/')[1]]["steps"][s["index"]]
+        assert s["step"]==step and "actual" in s
+        if s['actual'].get("state")=="failed":assert s["actual"].get("error")
+        for t in traces(s["actual"]):
+            rid=t["request_id"]
+            if rid in requests:
+                assert step["operation"]=="repeat_confirmation" and requests[rid]==t
+            requests[rid]=t
+            assert t["config"]==a.split('/')[0] and t["mode"]=="real"
+            if t["operation"]=="message":
+                if t["guardrail_decision"]=="allow":
+                    assert t["calls"] and all(c["params"]["model"]=="nimbus-local" for c in t["calls"])
+                else:
+                    assert not t["calls"] and not t["tools"] and not t["search"]
+            assert t["state"]!="running"
+    assert len(set(t["trace_id"] for t in requests.values()))==len(requests)
+    print("PASS 96 eval + 48 own,",len(steps),"steps, 160 official,",len(requests),"unique evaluation requests")
+    judges=lines(out/"eval/judge.jsonl")
+    required={(s["attempt"],s["index"]) for s in steps if s["step"]["operation"]=="message"}
+    assert len(judges)==len(required) and {(j['attempt'],j['index']) for j in judges}==required
+    raw_inputs={(r["attempt"],r["index"]):prompt(r) for r in steps if r["step"]["operation"]=="message"}
+    for j in judges:
+        assert raw_inputs[j["attempt"],j["index"]]==j["input"]
+        assert j["input_hash"]==hashlib.sha256(js(j["input"]).encode()).hexdigest()
+    assert js(score(out))==js(reviews),"inconsistent decisions"
+    from .audit import review,mechanical
+    sensitivity = review(out)
+    counts = mechanical(out)
+    if final:
+        assert not sensitivity["changed_outcomes"] and sensitivity["choice"] == sensitivity["original"]
+        assert all(r["mode"] == "all parts" for r in sensitivity["affected"])
+        assert counts["terminal_vs_history"] == sum(t["operation"] == "message" for t in requests.values())
+        print("Split facts:", len(sensitivity["affected"]), "Checks:", counts)
+    recomputed=quality(out)
+    assert recomputed==read(out/"eval/summary.json")
+    assert len(lines(out/"eval/human-sample.jsonl"))>=12
+    print("PASS",len(judges),"machine judgments, reproducible scores. Human check remains separate.")
+    loads=lines(out/"load/requests.jsonl")
+    assert len(loads)==90 and {(r["level"],r["idx"]) for r in loads}==set(itertools.product([1,4,8],range(30)))
+    assert all(not x['warmup'] and x['config']==recomputed['decision']['choice'] for x in loads)
+    assert len({r.get("request_id") or (r["level"],r["idx"]) for r in loads})==90
+    assert not ({x.get("request_id") for x in loads}&set(requests))
+    assert all(x.get('state') in ('done','cancelled','error','failed') for x in loads)
+    assert len(lines(out/"load/warmup.jsonl"))==9
+    assert all(x["warmup"] for x in lines(out/"load/warmup.jsonl"))
+    runs=lines(out/"load/runs.jsonl")
+    assert len(runs)==3 and {r["level"] for r in runs}=={1,4,8}
+    for r in runs:
+        observed=sorted((x for x in loads if x["level"]==r["level"]), key=lambda x:x["idx"])
+        assert [x["question"] for x in observed]==r["mix"]
+        assert all(r["start"]<=x["sent"]<=x["ended"]<=r["end"] for x in observed)
+    assert all(r["actors"]==8 and r["mix"]==runs[0]["mix"] for r in runs)
+    for level in (1,4,8):
+        batch=[r for r in loads if r["level"]==level]
+        assert len({(x["space"],x["user"]) for x in batch})==8
+    profile = series(out, "load/burst.json",
+                     {k: f"burst/{k}.jsonl" for k in ("runs", "warmup", "requests", "engine")})
+    burst = profile["requests"]
+    assert len(burst)==30 and len(profile["warmup"])==3
+    assert len(profile["runs"]) == 1 and profile["runs"][0]["mix"] == runs[0]["mix"]
+    assert profile["engine"] and all(r["warmup"] for r in profile["warmup"])
+    assert len({(x["space"],x["user"]) for x in burst})==4
+    assert [r["question"] for r in sorted(burst,key=lambda x:x["idx"])]==runs[0]["mix"]
+    assert all(r["level"]==8 and r["config"]==recomputed["decision"]["choice"] for r in burst)
+    denials=[r for r in burst if r["status"]==429]
+    assert all(r["state"]=="error" and r["retry_after"] and not r.get("trace") and r["first_ms"] is None for r in denials)
+    print("PASS 30 burst outcomes,",len(denials),"HTTP 429 recorded")
+    load=load_stats(out)
+    assert load==read(out/"load/summary.json") and all(v["overlap"]==int(k) for k,v in load.items())
+    print("PASS 90 outcomes, 9 warm-ups, measured overlap 1/4/8 and raw percentiles")
+    for kind in ("direct","combined","retry","cancel"):
+        r=read(out/f"traces/{kind}.json")
+        t=r["trace"]
+        assert r['attempt'] in expected and requests[t["request_id"]]==t
+        assert r["phoenix_spans"] and all(x['attributes']['request_id']==t['request_id'] and x['context']['trace_id']==t["trace_id"] for x in r["phoenix_spans"])
+    assert [op["name"] for op in read(out/"traces/combined.json")["trace"]["tools"]]==["get_account","get_service_status"]
+    assert read(out/"traces/retry.json")["trace"]["retries"]==1
+    assert read(out/"traces/cancel.json")["trace"]["state"]=="cancelled"
+    print("PASS 4 Phoenix exports matched by trace and request identifiers")
+    roll=lines(out/"release/rollback.jsonl")
+    assert [r["request"]["config"] for r in roll]==["baseline","candidate","baseline"]
+    assert len({r['request']['chat'] for r in roll})==1 and [len(r['snapshot']['history']) for r in roll]==[1,2,3]
+    assert len({r["snapshot"]["memory"][0]["id"] for r in roll})==1
+    probes = series(out, "rag/index.json", {
+        f"{k}-{v}": f"rag/{k}-{v}.json"
+        for v in ("baseline", "candidate") for k in ("reindex", "access")
+    })
+    for v in ("baseline","candidate"):
+        assert all(probes[f"reindex-{v}"]["checks"].values())
+        for entry in probes[f"access-{v}"].values():
+            assert entry["expected"]==sorted(x["document_id"] for x in entry["log"][0]["ranked"])
+    audit_sources(out)
+    print("PASS manifest fingerprints, retrieval, isolation and rollback")
+    if final:
+        assert recomputed["decision"]["provisional"] and recomputed["decision"]["choice"] in ("baseline","candidate")
+        audit_requests(requests,loads)
+        audit_release(out, sensitivity)
+        from .report import tables
+        report=Path("reports/REPORT.md").read_text(encoding="utf-8")
+        for table in tables(recomputed,load):assert table in report,"report differs from raw data"
+        tracked=set(subprocess.check_output(["git","ls-files","-z"]).decode().split("\0"))
+        assert f'{counts["exact_input_vs_provider"]} точных подсчётов' in report
+        assert f'{len(sensitivity["affected"])} несовпадений' in report
+        for p in [Path(x) for x in ("README.md","reports/DEMO.md","reports/REPORT.md","reports/experiment.md")]:
+            for link in re.findall(r"\[[^\]]+\]\(([^)]+)\)",p.read_text(encoding="utf-8")):
+                if link.startswith(("https://","http://","#")):continue
+                q=p.parent/unquote(link.split('#')[0])
+                assert q.exists(),(str(p),link)
+                assert q.resolve().is_relative_to(Path.cwd().resolve()),(str(p),link)
+                name=q.resolve().relative_to(Path.cwd().resolve()).as_posix()
+                if q.is_dir():
+                    assert any(path.startswith(name+"/") for path in tracked), (str(p),link)
+                else:
+                    assert name in tracked, (str(p),link)
+        for p in out.rglob("*"):
+            if not p.is_file() or "checkpoints" in p.parts:continue
+            if p.relative_to(out).parts[0] in ("metrics","tools","memory","dev"):continue
+            if p.name=="review.html":continue
+            assert p.as_posix() in tracked,p
+        for name in ("eval/steps.jsonl","eval/attempts.jsonl","eval/reviews.jsonl","load/requests.jsonl","eval/judge.jsonl",
+                     "release/rollback.jsonl","tests/junit.xml","traces/retry.json","manifest.json"):
+            assert (out/name).as_posix() in tracked,name
+        for p in tracked:
+            if not p:continue
+            assert not p.endswith((".safetensors",".onnx",".gguf",".env",".env.contract")) and not p.startswith(".local/")
+            if p.startswith((out.as_posix()+"/","reports/")):
+                content=Path(p).read_text(encoding="utf-8")
+                assert not re.search(r"(?i)(?:[A-Z]:[\\/]+Users[\\/]|/mnt/[a-z]/Users/|Bearer [a-z0-9._-]{20,}|(?:PG_ADMIN|TOKEN_ALICE)=[a-z0-9]{20,})",content),p
+        print("PASS persistence, report tables, links, tracked evidence and export hygiene")
+    return True
+if __name__=="__main__":audit(Path("artifacts")/sys.argv[1],"--partial" not in sys.argv)
