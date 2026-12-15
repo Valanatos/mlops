@@ -46,7 +46,7 @@ guard-mix: writable-run init
 	$(R) python -m bench.mixed guarded
 	python3 -m bench.guard_report $(RUN_ID)
 writable-run:
-	@case "$(RUN_ID)" in hw3-plan|hw3-support) echo "Use a fresh RUN_ID for experiments"; exit 1;; esac
+	@test -z "$$(git ls-files -- "artifacts/$(RUN_ID)/")" || { echo "Use a fresh RUN_ID for experiments"; exit 1; }
 
 test: writable-run
 	bash ops/test.sh
