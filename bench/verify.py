@@ -182,6 +182,63 @@ def audit_sources(out):
     print("Guard acceptance",result["checks"])
 
 
+def audit_cited_answers(steps):
+    """Cross-check cited answers in this capture, independent of judge extraction and scoring."""
+    counts = Counter()
+    for row in steps:
+        if row["step"]["operation"] != "message":
+            continue
+        actual = row["actual"]
+        answer = actual["text"]
+        refs = re.findall(r"\[([^\]]+)\]", answer)
+        required = set(row["step"].get("expected_sources", []))
+        assert required <= {ref.rsplit(" v", 1)[0] for ref in refs}, row["attempt"]
+        if not refs:
+            continue
+        trace = actual["trace"]
+        documents = {f"{d['document_id']} v{d['version']}": d["text"]
+                     for batch in trace["search"] for d in batch["ranked"] if d["decision"] == "include"}
+        results = {t["name"]:t["result"] for t in trace["tools"] if t["state"] == "done"}
+        sources = {f"{s['document_id']} v{s['version']}":s["text"]
+                   for s in results["search_knowledge"]["sources"]}
+        assert all(r in sources and sources[r] == documents.get(r) for r in refs), row["attempt"]
+        question = actual["question"]
+        plan = results.get("get_account", {}).get("plan")
+        mentioned = set(re.findall(r"\b(?:Team|Starter|Business)\b", question))
+        if not plan and len(mentioned)==1:
+            plan = next(iter(mentioned))
+        for ref in refs:
+            doc = sources[ref]
+            exclusive = re.search(r"SSO доступен только на (\w+)", doc)
+            if exclusive:
+                assert doc in answer and plan
+                verdict = "доступен" if exclusive[1]==plan else "недоступен"
+                assert f"{plan} SAML SSO {verdict}." in answer
+            elif doc in answer:
+                continue
+            else:
+                amounts = dict(re.findall(r"\b(\w+)\s*—\s*(\d+)", doc))
+                assert plan in amounts and plan in answer, row["attempt"]
+                value = int(amounts[plan])
+                if "МиБ" in doc:
+                    size = int(re.search(r"(\d+) МиБ", question)[1])
+                    assert re.search(rf"лимит[^\d]*{value} МиБ\b", answer, re.I) and re.search(rf"\b{size} МиБ\b", answer)
+                    assert answer.startswith("Да." if size<=value else "Нет.")
+                    if size>value:
+                        assert f"на {size-value} МиБ" in answer
+                elif "Retry-After" in doc:
+                    delay = re.search(r"Retry-After:\s*(\d+)",question)[1]
+                    assert re.search(rf"\b{value} запросов в минуту", answer) and f"не менее {delay} секунд" in answer
+                elif "корзин" in doc.lower():
+                    days = int(re.search(r"(\d+) дней назад",question)[1])
+                    assert days < value and re.search(rf"\b{value} дней", answer) and "вручную" in answer
+                else:
+                    assert "версий" in doc and re.search(rf"\b{value} версий", answer) and "срок в днях не задан" in answer
+        counts[actual["config"]] += 1
+    print("Cited answers checked against retrieved text and policy values:", dict(counts))
+    return counts
+
+
 def audit(out,final=True):
     if not __debug__:raise RuntimeError("Run the verifier without -O")
     official=lines("data/cases_eval.jsonl")
@@ -313,6 +370,7 @@ def audit(out,final=True):
     if final:
         assert recomputed["decision"]["provisional"] and recomputed["decision"]["choice"] in ("baseline","candidate")
         audit_requests(requests,loads)
+        audit_cited_answers(steps)
         audit_release(out, sensitivity)
         from .report import tables
         report=Path("reports/REPORT.md").read_text(encoding="utf-8")

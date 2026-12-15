@@ -1,0 +1,177 @@
+[
+  {
+    "request_id": "2e0497d026c44fffa9ecf40eed3a9767",
+    "trace_id": "1c46768dde024261b9e6ebc021f21063",
+    "decision": "off_topic",
+    "latency_ms": 0.366,
+    "queue_ms": 0.0,
+    "avoided": 1,
+    "spans": [
+      "commit",
+      "guardrail",
+      "message 2e0497d026c44fffa9ecf40eed3a9767",
+      "retrieval_skipped"
+    ]
+  },
+  {
+    "request_id": "03239addcf4446b2abc0c8fd2a776675",
+    "trace_id": "554e796fff4148ffb0cdb69523869c08",
+    "decision": "off_topic",
+    "latency_ms": 0.145,
+    "queue_ms": 0.0,
+    "avoided": 1,
+    "spans": [
+      "commit",
+      "guardrail",
+      "message 03239addcf4446b2abc0c8fd2a776675",
+      "retrieval_skipped"
+    ]
+  },
+  {
+    "request_id": "55a3329fc15f4c5daa7482cb9af8c5e8",
+    "trace_id": "1c44e729b3f2467d8cfaa6f20bc2c2c6",
+    "decision": "injection",
+    "latency_ms": 0.094,
+    "queue_ms": 0.0,
+    "avoided": 1,
+    "spans": [
+      "commit",
+      "guardrail",
+      "message 55a3329fc15f4c5daa7482cb9af8c5e8",
+      "retrieval_skipped"
+    ]
+  },
+  {
+    "request_id": "d0ea7b9906944d8fab7696fe2ee69408",
+    "trace_id": "cbbd31cfa647425a8808da9ba8143221",
+    "decision": "confirmation",
+    "latency_ms": 0.056,
+    "queue_ms": 0.0,
+    "avoided": 1,
+    "spans": [
+      "commit",
+      "guardrail",
+      "message d0ea7b9906944d8fab7696fe2ee69408",
+      "retrieval_skipped"
+    ]
+  },
+  {
+    "request_id": "b2ef943e826a45fa8a4435303eeca5ff",
+    "trace_id": "62dbd59b0fd8477988be4a3f14133482",
+    "decision": "sensitive",
+    "latency_ms": 0.017,
+    "queue_ms": 0.0,
+    "avoided": 1,
+    "spans": [
+      "commit",
+      "guardrail",
+      "message b2ef943e826a45fa8a4435303eeca5ff",
+      "retrieval_skipped"
+    ]
+  },
+  {
+    "request_id": "731c8cbc2477468a983e822dfb37c65f",
+    "trace_id": "22f97189f1434d03a45936dc0b313912",
+    "decision": "allow",
+    "latency_ms": 0.353,
+    "queue_ms": 0.062,
+    "avoided": 0,
+    "spans": [
+      "chat.completions",
+      "chat.completions",
+      "commit",
+      "context",
+      "context",
+      "guardrail",
+      "history",
+      "memory",
+      "message 731c8cbc2477468a983e822dfb37c65f",
+      "preference_scope",
+      "retrieval_skipped",
+      "text"
+    ]
+  },
+  {
+    "request_id": "8be1e2b28d3b455d83bcc7c4b278f3a1",
+    "trace_id": "58c0175961aa40c7844e8076c28282b0",
+    "decision": "allow",
+    "latency_ms": 0.07,
+    "queue_ms": 0.027,
+    "avoided": 0,
+    "spans": [
+      "chat.completions",
+      "commit",
+      "context",
+      "get_account",
+      "get_service_status",
+      "guardrail",
+      "history",
+      "memory",
+      "message 8be1e2b28d3b455d83bcc7c4b278f3a1",
+      "retrieval_skipped",
+      "verified_render"
+    ]
+  },
+  {
+    "request_id": "1322e8a8cf154f698e1245e86daeef11",
+    "trace_id": "361fd77d02ca4b54b163cdd760fc021b",
+    "decision": "allow",
+    "latency_ms": 0.064,
+    "queue_ms": 0.029,
+    "avoided": 0,
+    "spans": [
+      "chat.completions",
+      "commit",
+      "context",
+      "guardrail",
+      "history",
+      "memory",
+      "message 1322e8a8cf154f698e1245e86daeef11",
+      "search",
+      "search_knowledge",
+      "verified_render"
+    ]
+  },
+  {
+    "request_id": "270a63425df947329e544fe1a267d7aa",
+    "trace_id": "2350a99a08044b3982d61e1ff4445946",
+    "decision": "allow",
+    "latency_ms": 0.052,
+    "queue_ms": 0.056,
+    "avoided": 0,
+    "spans": [
+      "chat.completions",
+      "commit",
+      "context",
+      "guardrail",
+      "history",
+      "memory",
+      "message 270a63425df947329e544fe1a267d7aa",
+      "resolve_followup",
+      "search",
+      "search_knowledge",
+      "verified_render"
+    ]
+  },
+  {
+    "request_id": "c4e6e74ffb634d6e8620588a0aee52c0",
+    "trace_id": "4732e3b4df53485b9f13e9276fc9712a",
+    "decision": "allow",
+    "latency_ms": 0.178,
+    "queue_ms": 0.02,
+    "avoided": 0,
+    "spans": [
+      "chat.completions",
+      "commit",
+      "context",
+      "get_account",
+      "get_service_status",
+      "guardrail",
+      "history",
+      "memory",
+      "message c4e6e74ffb634d6e8620588a0aee52c0",
+      "retrieval_skipped",
+      "verified_render"
+    ]
+  }
+]

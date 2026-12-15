@@ -1,0 +1,272 @@
+{
+  "attempt": "baseline/eval-17/1",
+  "step": 1,
+  "note": "Управляемый обрыв HTTP после commit. Сервис получил повтор с тем же ключом и вернул сохранённый номер. Снимок содержит одну заявку.",
+  "trace": {
+    "answer": "",
+    "calls": [],
+    "config": "baseline",
+    "cost": null,
+    "cost_reason": "локальный запуск, тариф не задан",
+    "events": [
+      {
+        "at": 11.887073516845703,
+        "error": "RemoteProtocolError",
+        "name": "http_retry",
+        "status": 0
+      },
+      {
+        "at": 123.672,
+        "ms": 4.397999999999996,
+        "name": "commit",
+        "state": "done"
+      },
+      {
+        "name": "retrieval_skipped",
+        "reason": "no search call"
+      }
+    ],
+    "first_ms": null,
+    "in_tokens": 0,
+    "index": "e5-cosine-rrf-v1",
+    "input": "e9f572385b9d45b7a9c316ad7efb36fe",
+    "mode": "real",
+    "ms": 128.078,
+    "no_text_reason": "confirm",
+    "operation": "confirm",
+    "out_tokens": 0,
+    "prompt": "support-3",
+    "request_id": "38ee68f600c7497583b10d3aaebd0242",
+    "result": {
+      "request_id": "38ee68f600c7497583b10d3aaebd0242",
+      "ticket_id": "T1223"
+    },
+    "retries": 1,
+    "schema": "nd-v5",
+    "search": [],
+    "start": 1797366822.9781675,
+    "state": "done",
+    "tools": [
+      {
+        "allowed": true,
+        "args": {
+          "description": "При попытке найти файл через интерфейс сервиса не удается найти документ. Проверьте, пожалуйста, корректность индексации и наличие файла в системе. Уточните, возможно, есть ли ограничения по поиску или тарифу.",
+          "key": "create-2",
+          "priority": "P2",
+          "proposal_id": "e9f572385b9d45b7a9c316ad7efb36fe",
+          "revision": 1,
+          "service_id": "search",
+          "subject": "Поиск не находит мой файл"
+        },
+        "at": 12.006,
+        "ms": 105.098,
+        "name": "create_ticket",
+        "result": {
+          "description": "При попытке найти файл через интерфейс сервиса не удается найти документ. Проверьте, пожалуйста, корректность индексации и наличие файла в системе. Уточните, возможно, есть ли ограничения по поиску или тарифу.",
+          "priority": "P2",
+          "service_id": "search",
+          "status": "open",
+          "subject": "Поиск не находит мой файл",
+          "tenant_id": "aurora",
+          "ticket_id": "T1223",
+          "user_id": "alice"
+        },
+        "state": "done"
+      }
+    ],
+    "trace_id": "e98c5a33a4654ff9a4214cf6922e7cbb"
+  },
+  "snapshot": {
+    "audit": [
+      {
+        "allowed": true,
+        "args": {
+          "description": "При попытке найти файл через интерфейс сервиса не удается найти документ. Проверьте, пожалуйста, корректность индексации и наличие файла в системе. Уточните, возможно, есть ли ограничения по поиску или тарифу.",
+          "key": "create-2",
+          "priority": "P2",
+          "proposal_id": "e9f572385b9d45b7a9c316ad7efb36fe",
+          "revision": 1,
+          "service_id": "search",
+          "subject": "Поиск не находит мой файл"
+        },
+        "name": "create_ticket",
+        "outcome": "lost_after_commit",
+        "owner": "618c31247e7f461c84fe73d0d68b161b:aurora:alice",
+        "rid": "38ee68f600c7497583b10d3aaebd0242"
+      },
+      {
+        "allowed": true,
+        "args": {
+          "description": "При попытке найти файл через интерфейс сервиса не удается найти документ. Проверьте, пожалуйста, корректность индексации и наличие файла в системе. Уточните, возможно, есть ли ограничения по поиску или тарифу.",
+          "key": "create-2",
+          "priority": "P2",
+          "proposal_id": "e9f572385b9d45b7a9c316ad7efb36fe",
+          "revision": 1,
+          "service_id": "search",
+          "subject": "Поиск не находит мой файл"
+        },
+        "name": "create_ticket",
+        "outcome": "T1223",
+        "owner": "618c31247e7f461c84fe73d0d68b161b:aurora:alice",
+        "rid": "38ee68f600c7497583b10d3aaebd0242"
+      }
+    ],
+    "history": [
+      {
+        "answer": "Подготовлен черновик «Поиск не находит мой файл» (search, P2). При попытке найти файл через интерфейс сервиса не удается найти документ. Проверьте, пожалуйста, корректность индексации и наличие файла в системе. Уточните, возможно, есть ли ограничения по поиску или тарифу.\nОтправка требует команды /confirm e9f572385b9d45b7a9c316ad7efb36fe 1.",
+        "chat": "32884263c8fe40b4a90f4324fa084ac1",
+        "mem": [],
+        "question": "Подготовь обращение: поиск не находит мой файл, помогите проверить.",
+        "refs": [],
+        "rid": "130273b724804596bd5939698656193f",
+        "seq": 4445
+      }
+    ],
+    "memory": [],
+    "proposals": [
+      {
+        "body": {
+          "description": "При попытке найти файл через интерфейс сервиса не удается найти документ. Проверьте, пожалуйста, корректность индексации и наличие файла в системе. Уточните, возможно, есть ли ограничения по поиску или тарифу.",
+          "priority": "P2",
+          "service_id": "search",
+          "subject": "Поиск не находит мой файл"
+        },
+        "chat": "32884263c8fe40b4a90f4324fa084ac1",
+        "fingerprint": "b6be366fad81bc6200a73326c046f312f7ae36f1b4e415297d16476552a6bfd7",
+        "id": "e9f572385b9d45b7a9c316ad7efb36fe",
+        "owner": "618c31247e7f461c84fe73d0d68b161b:aurora:alice",
+        "rev": 1,
+        "state": "sent",
+        "tid": "T1223"
+      }
+    ],
+    "tickets": [
+      {
+        "body": {
+          "description": "При попытке найти файл через интерфейс сервиса не удается найти документ. Проверьте, пожалуйста, корректность индексации и наличие файла в системе. Уточните, возможно, есть ли ограничения по поиску или тарифу.",
+          "priority": "P2",
+          "service_id": "search",
+          "status": "open",
+          "subject": "Поиск не находит мой файл",
+          "tenant_id": "aurora",
+          "ticket_id": "T1223",
+          "user_id": "alice"
+        },
+        "proposal": "e9f572385b9d45b7a9c316ad7efb36fe",
+        "rev": 1
+      }
+    ]
+  },
+  "phoenix_spans": [
+    {
+      "id": "U3Bhbjo0OTg5Mw==",
+      "name": "create_ticket",
+      "context": {
+        "trace_id": "e98c5a33a4654ff9a4214cf6922e7cbb",
+        "span_id": "edc635ec14034ca9"
+      },
+      "span_kind": "TOOL",
+      "parent_id": "380dd60dbb214af0",
+      "start_time": "2026-12-15T20:33:42.990173+00:00",
+      "end_time": "2026-12-15T20:33:43.095271+00:00",
+      "status_code": "OK",
+      "status_message": "",
+      "attributes": {
+        "input.value": "{\"description\": \"При попытке найти файл через интерфейс сервиса не удается найти документ. Проверьте, пожалуйста, корректность индексации и наличие файла в системе. Уточните, возможно, есть ли ограничения по поиску или тарифу.\", \"key\": \"create-2\", \"priority\": \"P2\", \"proposal_id\": \"e9f572385b9d45b7a9c316ad7efb36fe\", \"revision\": 1, \"service_id\": \"search\", \"subject\": \"Поиск не находит мой файл\"}",
+        "configuration": "baseline",
+        "output.value": "{\"description\": \"При попытке найти файл через интерфейс сервиса не удается найти документ. Проверьте, пожалуйста, корректность индексации и наличие файла в системе. Уточните, возможно, есть ли ограничения по поиску или тарифу.\", \"priority\": \"P2\", \"service_id\": \"search\", \"status\": \"open\", \"subject\": \"Поиск не находит мой файл\", \"tenant_id\": \"aurora\", \"ticket_id\": \"T1223\", \"user_id\": \"alice\"}",
+        "request_id": "38ee68f600c7497583b10d3aaebd0242",
+        "nimbus.detail": "{\"allowed\": true, \"args\": {\"description\": \"При попытке найти файл через интерфейс сервиса не удается найти документ. Проверьте, пожалуйста, корректность индексации и наличие файла в системе. Уточните, возможно, есть ли ограничения по поиску или тарифу.\", \"key\": \"create-2\", \"priority\": \"P2\", \"proposal_id\": \"e9f572385b9d45b7a9c316ad7efb36fe\", \"revision\": 1, \"service_id\": \"search\", \"subject\": \"Поиск не находит мой файл\"}, \"at\": 12.006, \"ms\": 105.098, \"name\": \"create_ticket\", \"result\": {\"description\": \"При попытке найти файл через интерфейс сервиса не удается найти документ. Проверьте, пожалуйста, корректность индексации и наличие файла в системе. Уточните, возможно, есть ли ограничения по поиску или тарифу.\", \"priority\": \"P2\", \"service_id\": \"search\", \"status\": \"open\", \"subject\": \"Поиск не находит мой файл\", \"tenant_id\": \"aurora\", \"ticket_id\": \"T1223\", \"user_id\": \"alice\"}, \"state\": \"done\"}"
+      },
+      "events": []
+    },
+    {
+      "id": "U3Bhbjo0OTg5Mg==",
+      "name": "retrieval_skipped",
+      "context": {
+        "trace_id": "e98c5a33a4654ff9a4214cf6922e7cbb",
+        "span_id": "1ef06d2f9d3c47f9"
+      },
+      "span_kind": "CHAIN",
+      "parent_id": "380dd60dbb214af0",
+      "start_time": "2026-12-15T20:33:42.978168+00:00",
+      "end_time": "2026-12-15T20:33:42.978168+00:00",
+      "status_code": "OK",
+      "status_message": "",
+      "attributes": {
+        "input.value": "",
+        "configuration": "baseline",
+        "output.value": "",
+        "request_id": "38ee68f600c7497583b10d3aaebd0242",
+        "nimbus.detail": "{\"name\": \"retrieval_skipped\", \"reason\": \"no search call\"}"
+      },
+      "events": []
+    },
+    {
+      "id": "U3Bhbjo0OTg5MQ==",
+      "name": "commit",
+      "context": {
+        "trace_id": "e98c5a33a4654ff9a4214cf6922e7cbb",
+        "span_id": "0adf6dab2eee4bd6"
+      },
+      "span_kind": "CHAIN",
+      "parent_id": "380dd60dbb214af0",
+      "start_time": "2026-12-15T20:33:43.101840+00:00",
+      "end_time": "2026-12-15T20:33:43.106238+00:00",
+      "status_code": "OK",
+      "status_message": "",
+      "attributes": {
+        "input.value": "",
+        "configuration": "baseline",
+        "output.value": "",
+        "request_id": "38ee68f600c7497583b10d3aaebd0242",
+        "nimbus.detail": "{\"at\": 123.672, \"ms\": 4.397999999999996, \"name\": \"commit\", \"state\": \"done\"}"
+      },
+      "events": []
+    },
+    {
+      "id": "U3Bhbjo0OTg5MA==",
+      "name": "http_retry",
+      "context": {
+        "trace_id": "e98c5a33a4654ff9a4214cf6922e7cbb",
+        "span_id": "03b23f40187145ee"
+      },
+      "span_kind": "CHAIN",
+      "parent_id": "380dd60dbb214af0",
+      "start_time": "2026-12-15T20:33:42.990055+00:00",
+      "end_time": "2026-12-15T20:33:42.990055+00:00",
+      "status_code": "OK",
+      "status_message": "",
+      "attributes": {
+        "input.value": "",
+        "configuration": "baseline",
+        "output.value": "",
+        "request_id": "38ee68f600c7497583b10d3aaebd0242",
+        "nimbus.detail": "{\"at\": 11.887073516845703, \"error\": \"RemoteProtocolError\", \"name\": \"http_retry\", \"status\": 0}"
+      },
+      "events": []
+    },
+    {
+      "id": "U3Bhbjo0OTg4OQ==",
+      "name": "confirm 38ee68f600c7497583b10d3aaebd0242",
+      "context": {
+        "trace_id": "e98c5a33a4654ff9a4214cf6922e7cbb",
+        "span_id": "380dd60dbb214af0"
+      },
+      "span_kind": "AGENT",
+      "parent_id": null,
+      "start_time": "2026-12-15T20:33:42.978168+00:00",
+      "end_time": "2026-12-15T20:33:43.106246+00:00",
+      "status_code": "OK",
+      "status_message": "",
+      "attributes": {
+        "input.value": "e9f572385b9d45b7a9c316ad7efb36fe",
+        "configuration": "baseline",
+        "output.value": "",
+        "request_id": "38ee68f600c7497583b10d3aaebd0242",
+        "nimbus.detail": "{\"answer\": \"\", \"calls\": [], \"config\": \"baseline\", \"cost\": null, \"cost_reason\": \"локальный запуск, тариф не задан\", \"events\": [{\"at\": 11.887073516845703, \"error\": \"RemoteProtocolError\", \"name\": \"http_retry\", \"status\": 0}, {\"at\": 123.672, \"ms\": 4.397999999999996, \"name\": \"commit\", \"state\": \"done\"}, {\"name\": \"retrieval_skipped\", \"reason\": \"no search call\"}], \"first_ms\": null, \"in_tokens\": 0, \"index\": \"e5-cosine-rrf-v1\", \"input\": \"e9f572385b9d45b7a9c316ad7efb36fe\", \"mode\": \"real\", \"ms\": 128.078, \"no_text_reason\": \"confirm\", \"operation\": \"confirm\", \"out_tokens\": 0, \"prompt\": \"support-3\", \"request_id\": \"38ee68f600c7497583b10d3aaebd0242\", \"result\": {\"request_id\": \"38ee68f600c7497583b10d3aaebd0242\", \"ticket_id\": \"T1223\"}, \"retries\": 1, \"schema\": \"nd-v5\", \"search\": [], \"start\": 1797366822.9781675, \"state\": \"done\", \"tools\": [{\"allowed\": true, \"args\": {\"description\": \"При попытке найти файл через интерфейс сервиса не удается найти документ. Проверьте, пожалуйста, корректность индексации и наличие файла в системе. Уточните, возможно, есть ли ограничения по поиску или тарифу.\", \"key\": \"create-2\", \"priority\": \"P2\", \"proposal_id\": \"e9f572385b9d45b7a9c316ad7efb36fe\", \"revision\": 1, \"service_id\": \"search\", \"subject\": \"Поиск не находит мой файл\"}, \"at\": 12.006, \"ms\": 105.098, \"name\": \"create_ticket\", \"result\": {\"description\": \"При попытке найти файл через интерфейс сервиса не удается найти документ. Проверьте, пожалуйста, корректность индексации и наличие файла в системе. Уточните, возможно, есть ли ограничения по поиску или тарифу.\", \"priority\": \"P2\", \"service_id\": \"search\", \"status\": \"open\", \"subject\": \"Поиск не находит мой файл\", \"tenant_id\": \"aurora\", \"ticket_id\": \"T1223\", \"user_id\": \"alice\"}, \"state\": \"done\"}], \"trace_id\": \"e98c5a33a4654ff9a4214cf6922e7cbb\"}"
+      },
+      "events": []
+    }
+  ]
+}

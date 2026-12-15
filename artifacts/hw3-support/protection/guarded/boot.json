@@ -1,0 +1,18 @@
+{
+  "boot": {
+    "pid": 38,
+    "seconds": 3.6474,
+    "agent": true,
+    "guardrails": "e5-topic-1-scope5",
+    "db": true,
+    "pgvector": "0.8.1",
+    "index": 22,
+    "config": "baseline",
+    "mock": false,
+    "desk": true,
+    "llm": true,
+    "phoenix": true,
+    "model": "nimbus-local"
+  },
+  "commit": "3c1aa5f2857df1e1c98c73469df53af2a002234e"
+}

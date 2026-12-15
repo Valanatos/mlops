@@ -1,0 +1,73 @@
+Console excerpt. Build output, container lists and startup polling omitted.
+3c1aa5f2857df1e1c98c73469df53af2a002234e
+OK: 27 documents; 22 current; 4 identities; 48 scenarios.
+Fixture consistency only; application correctness and LLM quality are not evaluated.
+name, memory.free [MiB]
+NVIDIA GeForce RTX 5080, 13339 MiB
+first make up
+python3 ops/env.py ".env"
+mkdir -p artifacts/hw3-support
+test -s requirements.lock
+bash ops/compose.sh build bootstrap
+ Image nimbusdesk-hw3:verify3c1aa5f Building
+ Image nimbusdesk-hw3:verify3c1aa5f Built
+bash ops/compose.sh up -d
+make health
+python3 ops/env.py ".env"
+mkdir -p artifacts/hw3-support
+bash ops/compose.sh ps
+bash ops/compose.sh exec -T agent python -m ops.health
+{'agent': True, 'guardrails': 'e5-topic-1-scope5', 'db': True, 'pgvector': '0.8.1', 'index': 22, 'config': 'baseline', 'mock': False, 'desk': True, 'llm': True, 'phoenix': True, 'model': 'nimbus-local'}
+real	2m47.804s
+user	0m2.272s
+sys	0m1.771s
+python3 ops/env.py ".env"
+mkdir -p artifacts/hw3-support
+bash ops/compose.sh run --rm --no-deps -T bootstrap
+{'chunks': 27, 'current': 22}
+CLI matched 5 refusals, new chat, HTTP 429
+CLI zero tokens confirmed by database
+Development base 24 non-ACL errors []
+Development candidate 24 non-ACL errors []
+CLI /history (last turn) {'question': 'Я думаю, у нас Starter. Проверь фактический тариф.', 'answer': 'Доступны данные вашей организации «Aurora». Тариф Team, регион eu. Занято 480 из 500 ГиБ. Свободно 20 ГиБ.', 'rid': '26f6f7aedca44c32851ce846e516d3c7'}
+CLI plan check OK
+CLI 96abc2b9de2f439f857f6d6ada0919a0 Обращение T200. Статус — open. Приоритет P1, сервис auth.
+CLI 8f4ff48860d84d278f864220f6ddb816 upload в регионе us — operational. Штатная работа. Уточните размер файла и текст ошибки при загрузке. Сам файл отправлять не нужно.
+CLI support check OK (15 requests, 13 in history, 1 draft)
+before chat f615cf3039f24c599320b6832efc8009 history 1 facts 2 tickets 4 chunks 27
+python3 ops/env.py ".env"
+mkdir -p artifacts/hw3-support
+bash ops/compose.sh run --rm --no-deps -T bootstrap
+{'chunks': 27, 'current': 22}
+seed chat f615cf3039f24c599320b6832efc8009 history 1 facts 2 tickets 4 chunks 27
+python3 ops/env.py ".env"
+mkdir -p artifacts/hw3-support
+bash ops/compose.sh down
+second make up
+python3 ops/env.py ".env"
+mkdir -p artifacts/hw3-support
+test -s requirements.lock
+bash ops/compose.sh build bootstrap
+ Image nimbusdesk-hw3:verify3c1aa5f Building
+ Image nimbusdesk-hw3:verify3c1aa5f Built
+bash ops/compose.sh up -d
+make health
+python3 ops/env.py ".env"
+mkdir -p artifacts/hw3-support
+bash ops/compose.sh ps
+bash ops/compose.sh exec -T agent python -m ops.health
+{'agent': True, 'guardrails': 'e5-topic-1-scope5', 'db': True, 'pgvector': '0.8.1', 'index': 22, 'config': 'baseline', 'mock': False, 'desk': True, 'llm': True, 'phoenix': True, 'model': 'nimbus-local'}
+real	2m40.740s
+user	0m2.299s
+sys	0m1.750s
+after chat f615cf3039f24c599320b6832efc8009 history 1 facts 2 tickets 4 chunks 27
+python3 ops/env.py ".env"
+mkdir -p artifacts/hw3-support
+bash ops/compose.sh ps
+bash ops/compose.sh exec -T agent python -m ops.health
+{'agent': True, 'guardrails': 'e5-topic-1-scope5', 'db': True, 'pgvector': '0.8.1', 'index': 22, 'config': 'baseline', 'mock': False, 'desk': True, 'llm': True, 'phoenix': True, 'model': 'nimbus-local'}
+LLM restart OK 985ff4ca20424b37a52d1cea2e9a5550
+python3 ops/env.py ".env"
+mkdir -p artifacts/hw3-support
+bash ops/compose.sh down -v
+clean clone sequence OK
