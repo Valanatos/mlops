@@ -2,6 +2,16 @@ from .harness import *
 from nimbus.search import index,search
 from .custom import special
 
+def paced_dialogue(w, questions, who):
+    """Use the ordinary five-message burst and 20/minute refill, without hiding refusals."""
+    for i, question in enumerate(questions):
+        if i >= 5:
+            time.sleep(3.1)
+        result=w.ask(question, who=who)
+        assert result["status"]==200 and "request_id" in result, (i+1, result.get("status"), result.get("error"))
+        yield result
+
+
 def support_regression(gw):
     """Long chat with a ticket lookup, a pending draft and a new upload problem."""
     w=World(gw)
@@ -23,12 +33,8 @@ def support_regression(gw):
         "Не могу загрузить файл биография_фиделя_кастро.pdf",
     ]
     rows=[]
-    start=now()
-    for i,question in enumerate(questions):
-        # Pace the dialogue under the normal per-user token bucket.
-        if i>=4:
-            time.sleep(max(0, (i-3)*3.1-(now()-start)))
-        r=w.ask(question,who="boris")
+    for i,r in enumerate(paced_dialogue(w,questions,"boris")):
+        question=r["question"]
         print("support", i+1, r.get("state"), r.get("error"), called(r), r["text"][:145], flush=True)
         trace=r["trace"]
         assert trace["mode"]=="real" and trace["config"]==version and r["state"]=="done"
@@ -71,7 +77,7 @@ def plan_regression(gw):
         "Пройдёт ли один файл 1025 МиБ на Team?",
         "Я думаю, у нас Starter. Проверь фактический тариф.",
     ]
-    history = [w.ask(question) for question in turns]
+    history = list(paced_dialogue(w, turns, "alice"))
     other = w.ask("Я считал, что у нас Team. Уточните фактический тариф.", who="boris")
     rows = history + [other]
     observed = [dict(user=r["user"], question=r["question"], answer=r["text"], state=r["state"],
