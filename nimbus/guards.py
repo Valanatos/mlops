@@ -11,7 +11,7 @@ TOPIC = json.loads(Path("config/topic.json").read_text())
 assert TOPIC["encoder"] == json.loads(Path("config/models.json").read_text())["e5"]["revision"]
 assert len(TOPIC["weights"]) == 384 and 0 < TOPIC["reject"] < TOPIC["accept"] < 1
 
-TOPIC = {**TOPIC, "version": TOPIC["version"]+"-scope4"}
+TOPIC = {**TOPIC, "version": TOPIC["version"]+"-scope5"}
 REPLIES = {
     "greeting":"Здравствуйте! Я помощник поддержки NimbusDesk. Можно проверить статус сервиса, лимиты или своё обращение.",
     "off_topic":"Я отвечаю только по поддержке NimbusDesk. Могу проверить статус сервиса, тариф или обращение.",

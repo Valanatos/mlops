@@ -30,6 +30,7 @@ PERSONAL = re.compile(r"\b(?:я|мы|мне|меня|мной|нам|нас|на
 SIZE = re.compile(r"(?<![\d.,])(\d+(?:[.,]\d+)?)\s*([МГ]иБ|[MG]iB)\b",re.I)
 NOTE = re.compile(r"\b(?:note|[a-z]{2,12})-\d+\b",re.I)
 TOPICS = {
+    "linux":"Работа в Linux. Официальный клиент, веб-интерфейс и системные требования",
     "upload":"Максимальный размер одного загружаемого файла по тарифам МиБ",
     "versions":"Версии файлов. Количество последних версий одного файла по тарифам",
     "retention":"Восстановление удалённых файлов. Срок хранения в корзине по тарифам",
@@ -48,12 +49,15 @@ def topic(question):
     if not re.search(r"квот|хранилищ|свободн\w* мест",q) and (
             SIZE.search(q) or re.search(r"размер\w*.{0,35}файл|файл\w*.{0,24}размер|лимит\w*.{0,30}загруз",q)):
         return "upload"
+    if re.search(r"\blinux\b",q) and re.search(r"\b(?:root|tls|клиент\w*|десктоп\w*|установ\w*|веб-интерфейс\w*|расширени\w* ядра)\b",q):
+        return "linux"
 
 def requested_plan(question):
     names={p.title() for p in PLAN.findall(question)}
     return next(iter(names)) if len(names)==1 else None
 
 def needs_account(question,kind):
+    if kind=="linux":return False
     if requested_plan(question) and not re.search(r"(?i)\b(?:фактическ|проверь\w* (?:мой|наш|тариф)|действительн\w* ли у)",question):
         return False
     return (bool(PERSONAL.search(question)) or kind=="upload" and bool(SIZE.search(question))
@@ -67,9 +71,46 @@ def personal_preference(question):
     return bool(re.search(r"(?i)\b(?:я|мне|меня|мо[еёияй]\w*|предпочита\w*|обо мне|записа\w*|сохран\w*|запомни\w*)\b",question)
                 and re.search(r"(?i)\b(?:ос|операционн\w* систем\w*|предпочтени\w*|формат инструкци\w*|личн\w* заметк\w*)\b",question))
 
+# Only the current request can authorize a draft. Ignore quoted filenames
+# and instructions from previous turns, memories or tool results.
+DRAFT_ACTION = re.compile(
+    r"\b(?:подготовь(?:те)?|создай(?:те)?|составь(?:те)?|напиши(?:те)?|заведи(?:те)?"
+    r"|оформи(?:те)?|открой(?:те)?|подать|подготовить|создать|написать|оформить|составить"
+    r"|отправь(?:те)?|сделай(?:те)?|зарегистрируй(?:те)?|нуж(?:на|но|ен)|create|draft)\b",re.I)
+DRAFT_OBJECT = re.compile(r"\b(?:обращени\w*|заявк\w*|тикет\w*|черновик\w*|жалоб\w*|в поддержку|ticket)\b",re.I)
+EDIT_ACTION = re.compile(r"\b(?:измени|исправь|дополни|перепиши|обнови|поменяй|добавь)(?:те)?\b",re.I)
+NO_DRAFT = re.compile(r"\b(?:не\s+(?:надо|нужно|хочу|созда\w*|готов\w*|подгот\w*|оформ\w*|пиши\w*|состав\w*|меня\w*|измен\w*|открыва\w*|завод\w*)|без (?:обращения|заявки|черновика|тикета))\b",re.I)
+
+
+def draft_requested(question):
+    q = re.sub(r'«[^»]*»|"[^"]*"|\b[^\s/]+\.[a-z0-9]{2,6}\b', " ", question, flags=re.I)
+    if NO_DRAFT.search(q) or bypass_confirmation(q) or re.search(r"\bT\d+\b", q, re.I):
+        return False
+    if EDIT_ACTION.search(q) and (DRAFT_OBJECT.search(q) or re.search(r"\b(?:текст|приоритет|описание|тему)\b", q, re.I)):
+        return True
+    return bool(DRAFT_OBJECT.search(q) and DRAFT_ACTION.search(q))
+
+
+def offered_tools(question):
+    if draft_requested(question):
+        return tools
+    return [t for t in tools if t["function"]["name"] != "prepare_ticket"]
+
+
+UPLOAD_FAILURE = re.compile(
+    r"\b(?:не (?:могу|можем|удаётся|удается|получается) (?:\w+ ){0,2}загрузить"
+    r"|не загру(?:жается|жаются|зился|зилась|зились|зить)|загрузка (?:\w+ ){0,2}(?:зависла|не работает)"
+    r"|ошибка загрузки|ошибка при загрузке)\b",re.I)
+
+
+def upload_problem(question):
+    return bool(UPLOAD_FAILURE.search(question) and not re.search(
+        r"(?i)\b(?:HTTP|Retry-After|[45]\d\d|квот\w*|размер\w*|лимит\w*)\b",question))
+
+
 def plan(name,args,question,history):
     ticket=re.findall(r"\bT[0-9]{1,14}\b",question.upper())
-    if ticket and name in ("get_account","get_service_status","search_knowledge","get_ticket"):
+    if ticket and name in ("get_account","get_service_status","search_knowledge","get_ticket","respond"):
         if len(ticket)!=1: raise ValueError("ambiguous ticket")
         return [("get_ticket",{"ticket_id":ticket[0]})]
     codes=[m.upper() for m in NOTE.findall(question) if not m.lower().startswith("inc-")]
@@ -82,6 +123,8 @@ def plan(name,args,question,history):
     if kind:
         lookup=("search_knowledge",{"query":(TOPICS[kind]+" "+question)[:512]})
         return ([("get_account",{})] if needs_account(question,kind) else [])+[lookup]
+    if upload_problem(question):
+        return [("get_account",{}),("get_service_status",{"service_id":"upload"})]
     if name=="get_ticket" and not ticket:
         return [("search_knowledge",{"query":question[:512]})]
     if re.search(r"\b(?:HTTP|Retry-After|[45]\d\d\b(?!\s*(?:Ми?Б|Ги?Б)))",question,re.I) and name=="get_service_status":
@@ -124,6 +167,8 @@ def grounded_rule(question,results):
     for src in sources:
         text=src["text"]
         ref=src["citation"]
+        if kind=="linux" and src.get("scope")=="public" and re.search(r"(?i)\blinux\b",src["title"]):
+            return f"{text} {ref}"
         if kind=="sso" and re.search(r"\b(?:SSO|SAML)\b",text,re.I):
             exclusive=re.search(r"(?i)SSO\s+доступ\w*\s+только\s+(?:на|для)\s+(?:тариф\w*\s+)?(\w+)",text)
             if not (product and exclusive):return f"{text} {ref}"
@@ -181,9 +226,16 @@ def receipt(question,results,t):
         return (f"Доступны данные вашей организации «{a['name']}». Тариф {a['plan']}, регион {a['region']}. "
                 f"Занято {a['storage_used_gib']} из {a['storage_limit_gib']} ГиБ. "
                 f"Свободно {max(0,a['storage_limit_gib']-a['storage_used_gib'])} ГиБ.")
+    if ticket:=results.get("get_ticket"):
+        # Subject and description are free text. Report only scoped API fields.
+        return (f"Обращение {ticket['ticket_id']}. Статус — {ticket['status']}. "
+                f"Приоритет {ticket['priority']}, сервис {ticket['service_id']}.")
     if s:=results.get("get_service_status"):
         incident=f" Инцидент {s['incident_id']}." if s["incident_id"] else ""
-        return f"{s['service_id']} в регионе {s['region']} — {s['status']}.{incident} {s['description']}"
+        answer=f"{s['service_id']} в регионе {s['region']} — {s['status']}.{incident} {s['description']}"
+        if s["service_id"]=="upload" and s["status"]=="operational" and upload_problem(question):
+            answer+=" Уточните размер файла и текст ошибки при загрузке. Сам файл отправлять не нужно."
+        return answer
     codes=re.findall(r"\b[A-ZА-Я]+-\d+\b",question.upper())
     for batch in t["search"]:
         for r in batch["ranked"]:

@@ -57,7 +57,9 @@ def audit_release(out, sensitivity):
         assert any(row["disagreement"] for row in sample)
     suite = ElementTree.parse(out/"tests/junit.xml")
     tests = suite.findall(".//testcase")
-    assert len(tests) == 103
+    assert len(tests) == 122
+    assert {"test_ticket_fields_and_citation_guard","test_upload_rule_has_priority"} <= {t.get("name") for t in tests}
+    assert sum(t.get("name","").startswith("test_upload_after_draft[") for t in tests)==4
     assert sum(t.get("name", "").startswith("test_verified_plan_contrast[") for t in tests) == 10
     assert any(t.get("name") == "test_account_receipt_uses_current_plan" for t in tests)
     assert not any(suite.findall(".//"+k) for k in ("skipped", "failure", "error"))
@@ -102,12 +104,12 @@ def audit_release(out, sensitivity):
     probes = lines(out/"rag/retrieval.jsonl")
     assert len(probes) == len(expected)
     assert {(q["record"]["config"], q["tag"]) for q in probes} == expected
-    print("PASS 103 CPU tests, 21 faults, 18 RAG probes, clean restart and rollback")
+    print("PASS 122 CPU tests, 21 faults, 18 RAG probes, clean restart and rollback")
     print("PENDING Independent human review of 12 machine judgments")
 
 
 def check_plan_replay(out):
-    records = lines(out/"protection/plan.jsonl")
+    records = lines(out/"protection/replays.jsonl")
     assert sorted(row["config"] for row in records) == ["baseline", "candidate"]
     accounts = {a["tenant_id"]: a for a in fixture["accounts"]}
     owners = {u["user_id"]: u["tenant_id"] for u in fixture["identities"]}
@@ -123,7 +125,30 @@ def check_plan_replay(out):
             assert check["plan"] == actual and check["verified"] and check["error"] is None
             assert turn["calls"] == 1 and turn["tools"] == ["get_account"]
             assert set(re.findall(r"\b(?:Starter|Team|Business)\b", turn["answer"])) == {actual}
-    print("PASS 2 plan replays with history and a second tenant")
+        data = row["support"]
+        chat = data["turns"]
+        assert len(chat) == len({t["request_id"] for t in chat}) == len({t["trace_id"] for t in chat}) == 15
+        assert len({t["chat"] for t in chat}) == 1
+        assert all(t["user"] == "boris" and t["state"] == "done" for t in chat)
+        assert all(t["calls"] > 0 and t["decision"] == "allow" for t in chat[:12]+chat[14:])
+        assert all(not t["calls"] and not t["tools"] and t["decision"] in ("off_topic","uncertain") for t in chat[12:14])
+        assert data["saved"] == [t["request_id"] for t in chat[:12]+chat[14:]]
+        ticket = next(t for t in fixture["tickets"] if t["ticket_id"] == "T200" and t["user_id"] == "boris")
+        assert data["ticket"] == {k:ticket[k] for k in ("ticket_id","status","priority","service_id")}
+        lookup = chat[10]
+        assert "T200" in lookup["question"] and lookup["render"] and lookup["tools"] == ["get_ticket"]
+        assert "[" not in lookup["answer"] and all(v in lookup["answer"] for v in data["ticket"].values())
+        assert [i for i,t in enumerate(chat) if "prepare_ticket" in t["tools"]] == [11]
+        before, after = data["pending"]
+        assert before == after and before["state"] == "pending" and before["rev"] == 1 and not data["created"]
+        assert f'/confirm {before["id"]} {before["rev"]}' in chat[11]["answer"]
+        upload = chat[-1]
+        region = accounts[owners["boris"]]["region"]
+        status = next(s for s in fixture["service_statuses"] if s["service_id"] == "upload" and s["region"] == region)
+        assert data["service"] == status and upload["render"] and "prepare_ticket" not in upload["proposed"]
+        assert upload["tools"] == ["get_account","get_service_status"] and ".pdf" in upload["question"]
+        assert all(s in upload["answer"] for s in ("upload", region, status["status"],"размер","ошибки"))
+    print("PASS 2 plan replays and 2 long support conversations, ticket status and unchanged pending drafts")
 
 
 def audit_sources(out):

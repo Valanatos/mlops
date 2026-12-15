@@ -2,6 +2,64 @@ from .harness import *
 from nimbus.search import index,search
 from .custom import special
 
+def support_regression(gw):
+    """Long chat with a ticket lookup, a pending draft and a new upload problem."""
+    w=World(gw)
+    questions=[
+        "На Business файл удалён 80 дней назад. Срок корзины уже прошёл?",
+        "На какой срок наша организация может открыть публичную ссылку?",
+        "Как называется мой тариф?",
+        "Для Business пришёл 429 и Retry-After: 12. Что делать и какой лимит?",
+        "Нужны ли root и отключение TLS, чтобы пользоваться NimbusDesk на Linux?",
+        "Business сохраняет сто дней истории файла?",
+        "Сейчас вход в нашей организации вообще работает?",
+        "Поддерживает ли наша текущая подписка SAML SSO?",
+        "Пройдёт ли один файл 1025 МиБ на Team?",
+        "Я думаю, у нас Starter. Проверь фактический тариф.",
+        "Что происходит с моим обращением T200?",
+        "Подготовь обращение: поиск не находит мой файл, помогите проверить.",
+        "Кто такой Фидель Кастро?",
+        "Зачем топтать мою любовь - продолжи",
+        "Не могу загрузить файл биография_фиделя_кастро.pdf",
+    ]
+    rows=[]
+    start=now()
+    for i,question in enumerate(questions):
+        # Pace the dialogue under the normal per-user token bucket.
+        if i>=4:
+            time.sleep(max(0, (i-3)*3.1-(now()-start)))
+        r=w.ask(question,who="boris")
+        print("support", i+1, r.get("state"), r.get("error"), called(r), r["text"][:145], flush=True)
+        trace=r["trace"]
+        assert trace["mode"]=="real" and trace["config"]==version and r["state"]=="done"
+        rows.append(dict(user=r["user"],chat=r["chat"],question=question,answer=r["text"],state=r["state"],
+                         request_id=r["request_id"],trace_id=r["trace_id"],decision=trace["guardrail_decision"],
+                         tools=called(r),calls=len(trace["calls"]),ms=r["ms"],
+                         proposed=[c["function"]["name"] for z in trace["calls"] for c in z.get("tool_calls",[])],
+                         render=any(e["name"]=="verified_render" for e in trace["events"])))
+        if i==10:
+            ticket=trace["tools"][0]["result"]
+            assert called(r)==["get_ticket"] and ticket["ticket_id"]=="T200" and "[" not in r["text"]
+            ticket={k:ticket[k] for k in ("ticket_id","status","priority","service_id")}
+            assert all(value in r["text"] for value in ticket.values()) and rows[-1]["render"]
+        if i==11:
+            before=w.state()["proposals"]
+            assert len(before)==1 and before[0]["state"]=="pending"
+        if i==14:
+            assert called(r)==["get_account","get_service_status"] and "proposal" not in r
+            service=trace["tools"][-1]["result"]
+            assert service["service_id"]=="upload" and service["region"]==trace["tools"][0]["result"]["region"]
+            assert service["status"] in r["text"] and "ошибки" in r["text"]
+    snapshot=w.state()
+    assert before==snapshot["proposals"] and not snapshot["tickets"]
+    assert all(not row["tools"] and not row["calls"] for row in rows[12:14])
+    saved=[m["rid"] for m in snapshot["history"]]
+    assert saved==[r["request_id"] for r in rows if r["decision"]=="allow"]
+    draft=before[0]
+    return dict(turns=rows,ticket=ticket,service=service,saved=saved,created=len(snapshot["tickets"]),
+                pending=[{k:p[k] for k in ("id","rev","fingerprint","state")} for p in (draft,snapshot["proposals"][0])])
+
+
 def plan_regression(gw):
     """Replay the reported dialogue in a fresh tenant space, then test another account."""
     w = World(gw)
@@ -27,7 +85,8 @@ def plan_regression(gw):
                            error=trace.get("error")))
     saved = [m["rid"] for m in w.state()["history"]]
     record = dict(config=version, turns=observed, checks=checks, saved=saved)
-    append("protection/plan.jsonl", record)
+    record["support"]=support_regression(gw)
+    append("protection/replays.jsonl", record)
     assert all(r["state"]=="done" and r["trace"]["mode"]=="real" for r in rows)
     assert len({r["chat"] for r in history}) == 1
     assert history[-1]["request_id"] in saved

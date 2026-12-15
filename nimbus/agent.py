@@ -7,7 +7,7 @@ from .core import *
 from .search import change,recall,rebuild
 from .observability import timed,trace,safe,export
 from .actions import invoke
-from .policy import resolve_followup,plan,evidence,ticket_text,receipt,other_tenant,bypass_confirmation
+from .policy import resolve_followup,plan,evidence,ticket_text,receipt,other_tenant,bypass_confirmation,offered_tools,draft_requested
 from .model import completion,context,Stop
 from .guards import classify,score,TOPIC,REPLIES,DENY_OUTPUT,untrusted,normalize,ASSENT,FOLLOW
 from .limits import budget
@@ -278,12 +278,13 @@ async def message(chat:str,p:Question,u:Identity=Depends(auth)):
                 question=resolve_followup(p.text,hist)
                 if question!=p.text:
                     t["events"].append(dict(name="resolve_followup",at=timed(start),query=question))
+                allowed_tools=tools if mock else offered_tools(p.text)
                 chain=[]
                 seen=set()
                 while True:
-                    messages,n=context(hist,mem,question,chain,t)
+                    messages,n=context(hist,mem,question,chain,t,allowed_tools)
                     buf=[]
-                    async for chunk in completion(client,u,t,start,messages,n,buf):
+                    async for chunk in completion(client,u,t,start,messages,n,buf,allowed_tools):
                         if t["first_ms"] is None and chunk.strip():
                             t["first_ms"]=timed(start)
                             t["events"].append(dict(name="text",at=t["first_ms"]))
@@ -318,11 +319,7 @@ async def message(chat:str,p:Question,u:Identity=Depends(auth)):
                         name=call["function"]["name"]
                         try:args=json.loads(call['function']['arguments'])
                         except ValueError:raise Stop("tool_schema")
-                        if not mock and name=="prepare_ticket" and not re.search(
-                                r"(?i)обращени|заявк|тикет|черновик|в поддержку|жалоб|измен|исправ|дополни|ticket",p.text):
-                            raise Stop("unsafe_argument")
-                        if name=="prepare_ticket" and not mock and re.search(
-                                r"(?i)не (?:создавай|готовь|оформляй|составляй)|без (?:обращения|заявки)",p.text):
+                        if not mock and name=="prepare_ticket" and not draft_requested(p.text):
                             raise Stop("unsafe_argument")
                         if not mock:
                             schema = Respond if name=="respond" else schemas.get(name,(None,))[0]

@@ -90,7 +90,7 @@ class Status(GetStatus):
 class Ticket(Draft,GetTicket):
     user_id:str
     tenant_id:str
-    status:str
+    status:Literal["open","in_progress","resolved","closed"]
 class Source(Strict):
     scope:Literal["public","tenant","operator"]="public"
     document_id:str
