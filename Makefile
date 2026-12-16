@@ -4,7 +4,7 @@ ENV_FILE ?= .env
 CONFIG ?= baseline
 RUN_ID ?= local
 CONCURRENCY ?= 4
-GIT_REV := $(shell git rev-parse HEAD)
+GIT_REV := $(if $(wildcard .git),$(shell git rev-parse HEAD),archive)
 export PROJECT ENV_FILE CONFIG RUN_ID CONCURRENCY GIT_REV
 C = bash ops/compose.sh
 R = $(C) run --rm --no-deps -T --user "$$(id -u):$$(id -g)" runner
@@ -46,7 +46,12 @@ guard-mix: writable-run init
 	$(R) python -m bench.mixed guarded
 	python3 -m bench.guard_report $(RUN_ID)
 writable-run:
-	@test -z "$$(git ls-files -- "artifacts/$(RUN_ID)/")" || { echo "Use a fresh RUN_ID for experiments"; exit 1; }
+	@[[ "$$RUN_ID" =~ ^[a-zA-Z0-9][a-zA-Z0-9_.-]*$$ && "$${RUN_ID,,}" != hw3-support ]] || \
+	  { echo "Use a fresh RUN_ID for experiments"; exit 1; }
+	@if [[ -e .git ]]; then \
+	  files=$$(git ls-files -- "artifacts/$$RUN_ID/") || exit 1; \
+	  test -z "$$files" || { echo "Use a fresh RUN_ID for experiments"; exit 1; }; \
+	fi
 
 test: writable-run
 	bash ops/test.sh

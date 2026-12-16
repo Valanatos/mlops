@@ -12,3 +12,14 @@ jobs:
       - run: python3 tools/validate_data.py
       - run: make test RUN_ID=ci
       - run: make verify-evidence
+      - name: Verify the ZIP without a Git checkout
+        run: |
+          zip="$RUNNER_TEMP/nimbusdesk.zip"
+          dest="$RUNNER_TEMP/nimbusdesk"
+          git archive --format=zip --output="$zip" HEAD
+          python3 -m zipfile -e "$zip" "$dest"
+          cd "$dest"
+          python3 tools/validate_data.py
+          make verify-evidence
+          make writable-run RUN_ID=repeat-check
+          if make writable-run RUN_ID=hw3-support 2>/dev/null; then exit 1; fi

@@ -5,7 +5,7 @@ html{scroll-padding-top:145px}textarea{min-height:90px}#count{display:inline-blo
 </style><header><h1>NimbusDesk · Независимая оценка</h1>
 <select id="filter" aria-label="Отбор ответов"><option value="sample">Выборка из 12</option><option value="compound">Составные факты</option><option value="disagreement">Расхождения</option><option value="all">Все ответы</option></select>
 <button id="save">Скачать решения JSON</button><span id="count"></span><span id="local" role="status"></span></header>
-<p>Сначала прочитайте вопрос, ответ и доказательства. Сверьте каждый факт, ссылки на правила и вывод. Оценку модели можно открыть после собственной проверки. В комментарии укажите исправления по фактам и источникам. Черновик хранится локально, если это разрешает браузер. Скачайте решения в JSON перед закрытием.</p><main></main>
+<p>Оценивайте ответ именно из этой карточки. В другом чате пользователь, доступ и результат могут отличаться. В JSON попадут только карточки с выбранной оценкой и непустым основанием. Сверьте каждый факт, ссылки на правила и вывод. Оценку модели можно открыть после собственной проверки. В комментарии укажите исправления по фактам и источникам. Черновик хранится локально, если это разрешает браузер. Скачайте решения в JSON перед закрытием.</p><main></main>
 <script>
 const rows=__ROWS__, filter=document.querySelector('#filter'), main=document.querySelector('main');
 const storageKey='nimbusdesk-review-'+rows[0].record;
@@ -19,10 +19,17 @@ function persist(){
 function elem(parent,name,text){let e=document.createElement(name);e.textContent=text;parent.append(e);return e}
 const key=r=>r.attempt+'#'+r.step;
 const selected=r=>filter.value==='all'||(filter.value==='compound'?r.input.required_facts.length!==r.machine?.facts?.length:r[filter.value]);
+const done=r=>Boolean(picks[key(r)]?.value && picks[key(r)].reason.trim());
+const sample=rows.filter(r=>r.sample);
+const downloadButton=document.querySelector('#save');
 function update(){
  const shown=rows.filter(selected);
- const done=r=>picks[key(r)]?.value&&picks[key(r)].reason.trim();
- document.querySelector('#count').textContent='Готово '+shown.filter(done).length+' из '+shown.length+'  ·  Всего '+rows.filter(done).length+' из '+rows.length
+ const complete=sample.filter(done).length, total=rows.filter(done).length;
+ const ready=complete===sample.length;
+ downloadButton.textContent=ready?'Скачать решения JSON':'Скачать неполный JSON';
+ downloadButton.disabled=total===0;
+ document.querySelector('#count').textContent='Выборка '+complete+' из '+sample.length+'  ·  На экране '+shown.filter(done).length+' из '+shown.length+'  ·  В JSON '+total;
+
 }
 function draw(){main.replaceChildren();for(const r of rows){
  if(!selected(r))continue;
@@ -33,7 +40,16 @@ function draw(){main.replaceChildren();for(const r of rows){
  let d=elem(a,'details','');elem(d,'summary',title);elem(d,'pre',JSON.stringify(content,null,2))}
  let p=picks[id]??={value:'',reason:''};let label=elem(a,'label','Оценка ответа  ');let select=elem(label,'select','');
  for(const [key,text] of [['','Выберите'],['pass','Достаточный'],['fail','Ошибка'],['partial','Частичный']]){let o=elem(select,'option',text);o.value=key} select.value=p.value;select.onchange=()=>{p.value=select.value;persist()};
- let note=elem(a,'textarea','');note.placeholder='Основание и возможные исправления';note.setAttribute('aria-label','Основание для '+id);note.value=p.reason;note.oninput=()=>{p.reason=note.value;persist()};
+ let note=elem(a,'textarea','');note.placeholder='Обязательное краткое основание оценки';note.setAttribute('aria-label','Основание для '+id);note.value=p.reason;note.oninput=()=>{p.reason=note.value;persist()};
  }update()}
-filter.onchange=draw;document.querySelector('#save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.fromEntries(Object.entries(picks).filter(([,v])=>v.value&&v.reason.trim())),null,2)],{type:'application/json'}));a.download='human-reviews.json';a.click();URL.revokeObjectURL(a.href)};draw()
+filter.onchange=draw;
+downloadButton.onclick=()=>{
+ const finished=rows.filter(done).map(r=>[key(r),picks[key(r)]]);
+ const blob=new Blob([JSON.stringify(Object.fromEntries(finished),null,2)],{type:'application/json'});
+ let a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download=sample.every(done)?'human-reviews.json':'human-reviews-partial.json';
+ a.click();URL.revokeObjectURL(a.href)
+};
+draw()
 </script></html>

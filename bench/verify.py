@@ -50,7 +50,13 @@ def audit_release(out, sensitivity):
     sample = lines(out/"eval/human-sample.jsonl")
     assert len(sample)==len({r["input"]["question"] for r in sample if r["sample"]})==12
     raw={(j["attempt"],j["index"]+1):j for j in lines(out/"eval/judge.jsonl")}
+    messages = {(s["attempt"], s["index"] + 1): s["actual"] for s in lines(out/"eval/steps.jsonl")}
+    assert len({r["record"] for r in sample}) == 12
     for row in sample:
+        message = messages[row["attempt"], row["step"]]
+        assert row["record"] == message["request_id"]
+        assert row["input"]["question"] == message["question"]
+        assert row["input"]["answer"] == message["text"]
         judge=raw[row["attempt"],row["step"]]
         assert judge["input"]==row["input"] and judge["verdict"]==row["machine"] and row["human"] is None
     if sensitivity["conflicting"]:
@@ -105,7 +111,6 @@ def audit_release(out, sensitivity):
     assert len(probes) == len(expected)
     assert {(q["record"]["config"], q["tag"]) for q in probes} == expected
     print("PASS 122 CPU tests, 21 faults, 18 RAG probes, clean restart and rollback")
-    print("PENDING Independent human review of 12 machine judgments")
 
 
 def check_plan_replay(out):
@@ -237,6 +242,28 @@ def audit_cited_answers(steps):
         counts[actual["config"]] += 1
     print("Cited answers checked against retrieved text and policy values:", dict(counts))
     return counts
+
+
+def submission_files(out):
+    """Check the frozen measurements even when GitHub's ZIP has no Git index."""
+    if out.name == "hw3-support" and (out / "repro/state.json").is_file():
+        digest = hashlib.sha256()
+        entries = sorted(p for p in out.rglob("*") if p.is_file())
+        for path in entries:
+            digest.update(path.relative_to(out).as_posix().encode() + b"\0")
+            digest.update(hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).digest())
+        assert digest.hexdigest() == "53aede86f30f269f31d3fc70cd0956650a6a59fc14f2d7811d90d83d787c412c", "The published measurements have changed"
+        print("PASS", len(entries), "evidence files checked by SHA-256")
+
+    if Path(".git").exists():
+        return set(subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0"))
+    print("Source archive. Checking the extracted files without a Git index.")
+    folders = [out, *(Path(d) for d in (".github", "bench", "config", "data", "nimbus",
+                                        "ops", "reports", "tests", "tools"))]
+    files = {p.name for p in Path(".").iterdir() if p.is_file() and p.name not in (".env", ".env.contract")}
+    files.update(p.as_posix() for folder in folders for p in folder.rglob("*")
+                 if p.is_file() and "__pycache__" not in p.parts)
+    return files
 
 
 def audit(out,final=True):
@@ -372,10 +399,17 @@ def audit(out,final=True):
         audit_requests(requests,loads)
         audit_cited_answers(steps)
         audit_release(out, sensitivity)
-        from .report import tables
+        from .report import tables, human_table
         report=Path("reports/REPORT.md").read_text(encoding="utf-8")
         for table in tables(recomputed,load):assert table in report,"report differs from raw data"
-        tracked=set(subprocess.check_output(["git","ls-files","-z"]).decode().split("\0"))
+        included = submission_files(out)
+        if out.name == "hw3-support":
+            path = Path("reports/human-reviews.json")
+            assert path.as_posix() in included
+            sample = lines(out/"eval/human-sample.jsonl")
+            table = human_table(sample, read(path))
+            assert table in report, "Human assessments differ from report"
+            print("Review coverage", table.splitlines()[0])
         assert f'{counts["exact_input_vs_provider"]} точных подсчётов' in report
         assert f'{len(sensitivity["affected"])} несовпадений' in report
         for p in [Path(x) for x in ("README.md","reports/DEMO.md","reports/REPORT.md","reports/experiment.md")]:
@@ -386,23 +420,23 @@ def audit(out,final=True):
                 assert q.resolve().is_relative_to(Path.cwd().resolve()),(str(p),link)
                 name=q.resolve().relative_to(Path.cwd().resolve()).as_posix()
                 if q.is_dir():
-                    assert any(path.startswith(name+"/") for path in tracked), (str(p),link)
+                    assert any(path.startswith(name+"/") for path in included), (str(p),link)
                 else:
-                    assert name in tracked, (str(p),link)
+                    assert name in included, (str(p),link)
         for p in out.rglob("*"):
             if not p.is_file() or "checkpoints" in p.parts:continue
             if p.relative_to(out).parts[0] in ("metrics","tools","memory","dev"):continue
             if p.name=="review.html":continue
-            assert p.as_posix() in tracked,p
+            assert p.as_posix() in included,p
         for name in ("eval/steps.jsonl","eval/attempts.jsonl","eval/reviews.jsonl","load/requests.jsonl","eval/judge.jsonl",
                      "release/rollback.jsonl","tests/junit.xml","traces/retry.json","manifest.json"):
-            assert (out/name).as_posix() in tracked,name
-        for p in tracked:
+            assert (out/name).as_posix() in included,name
+        for p in included:
             if not p:continue
             assert not p.endswith((".safetensors",".onnx",".gguf",".env",".env.contract")) and not p.startswith(".local/")
             if p.startswith((out.as_posix()+"/","reports/")):
                 content=Path(p).read_text(encoding="utf-8")
                 assert not re.search(r"(?i)(?:[A-Z]:[\\/]+Users[\\/]|/mnt/[a-z]/Users/|Bearer [a-z0-9._-]{20,}|(?:PG_ADMIN|TOKEN_ALICE)=[a-z0-9]{20,})",content),p
-        print("PASS persistence, report tables, links, tracked evidence and export hygiene")
+        print("PASS persistence, report tables, links, included evidence and export hygiene")
     return True
 if __name__=="__main__":audit(Path("artifacts")/sys.argv[1],"--partial" not in sys.argv)

@@ -39,6 +39,37 @@ def tables(s,l):
         res.append(f"| {k} | {fmt(x['seconds'])} | {pct(x['in_tokens'])} | {pct(x['out_tokens'])} | {pct(x['queue'])} | {x['gpu'].get('peak_mib','—')} | {pct(x['gpu']['util_pct']) if x['gpu'] else '—'} |")
     return quality+["\n".join(load),"\n".join(res)]
 
+def human_table(sample, decisions):
+    """Keep feedback on a different CLI answer separate from the captured judge input."""
+    from html import escape
+    labels = {"pass": "Достаточный", "partial": "Частичный", "fail": "Ошибка"}
+    keys = [f"{r['attempt']}#{r['step']}" for r in sample]
+    assert len(set(keys)) == len(keys) == 12 and set(decisions) == set(keys)
+    rows = ["| Попытка и шаг | Судья | Человек | Сверка |",
+            "|---|---|---|---|"]
+    matches = comparable = 0
+    for key, record in zip(keys, sample):
+        feedback = decisions[key]
+        assert feedback["source"] in ("card", "cli") and feedback["value"] in labels, key
+        reason = feedback["reason"]
+        assert isinstance(reason, str) and reason.strip(), key
+        assert isinstance(record["machine"]["adequate"], bool), key
+        machine = "pass" if record["machine"]["adequate"] else "fail"
+        excerpt = "\n".join(line for line in reason.splitlines() if not line.startswith("• "))
+        if feedback["source"] == "card" or excerpt.strip() == record["input"]["answer"].strip():
+            comparable += 1
+            matches += feedback["value"] == machine
+            result = escape(" ".join(excerpt.split()), quote=False).replace("|", "&#124;")
+        else:
+            result = "Другой ответ в CLI, исключён из сравнения"
+        rows.append(f"| `{key}` | {labels[machine]} | {labels[feedback['value']]} | {result} |")
+    ratio = f"{matches}/{comparable}" if comparable else "нет данных"
+    return (f"**Сопоставлены {comparable} из {len(keys)} ответов. Совпадение оценок — {ratio}.**\n\n"
+            + "\n".join(rows))
+
+
 if __name__ == "__main__":
     out = Path("artifacts") / sys.argv[1]
     print("\n\n".join(tables(quality(out), load_stats(out))))
+    if out.name == "hw3-support":
+        print("\n" + human_table(lines(out/"eval/human-sample.jsonl"), read("reports/human-reviews.json")))
